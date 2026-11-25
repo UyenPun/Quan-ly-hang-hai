@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "ui-ux": {
+      "source": "evondev/evondevKit",
+      "sourceType": "github",
+      "skillPath": "skills/ui-ux/SKILL.md",
+      "computedHash": "33324bba58f599f20f95fff5b6d2d371f76d7e93d49a82a69d81d8a7014367e3"
+    }
+  }
+}

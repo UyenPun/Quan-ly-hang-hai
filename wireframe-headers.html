@@ -1,0 +1,1401 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wireframe Các Kiểu Header-Container · SeaPulse Maritime</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+
+        /* Palette: Phương án B - Clean Maritime Enterprise */
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --primary-fg: #ffffff;
+        --primary-light: #eff6ff;
+
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --surface-subtle: #f1f5f9;
+        --foreground: #0f172a;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --border-strong: #cbd5e1;
+
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+        --radius-full: 9999px;
+
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+        --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.05);
+        --shadow-floating: 0 10px 30px -4px rgba(15, 23, 42, 0.12), 0 4px 6px -2px rgba(15, 23, 42, 0.04);
+      }
+
+      [data-theme="dark"] {
+        --primary: #3b82f6;
+        --primary-hover: #60a5fa;
+        --primary-fg: #ffffff;
+        --primary-light: rgba(59, 130, 246, 0.15);
+
+        --bg: #090e17;
+        --surface: #111827;
+        --surface-subtle: #1e293b;
+        --foreground: #f8fafc;
+        --muted: #94a3b8;
+        --border: #1f2937;
+        --border-strong: #374151;
+
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.35);
+        --shadow-floating: 0 14px 34px -4px rgba(0, 0, 0, 0.5), 0 6px 12px -2px rgba(0, 0, 0, 0.4);
+      }
+
+      *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: var(--font-sans);
+        background: var(--bg);
+        color: var(--foreground);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        padding-bottom: 6rem;
+      }
+
+      /* Control Bar trên cùng để đổi Theme & Lọc kiểu */
+      .top-control-bar {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border-strong);
+        padding: 0.75rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .control-title {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: 0.875rem;
+        font-weight: 700;
+      }
+
+      .control-badge {
+        font-size: 0.6875rem;
+        font-weight: 700;
+        padding: 2px 6px;
+        border-radius: var(--radius-sm);
+        background: var(--primary-light);
+        color: var(--primary);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .filter-buttons {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        background: var(--bg);
+        padding: 3px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+      }
+
+      .filter-btn {
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font-family: var(--font-sans);
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 5px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .filter-btn:hover {
+        color: var(--foreground);
+      }
+
+      .filter-btn.active {
+        background: var(--surface);
+        color: var(--foreground);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      }
+
+      .theme-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.45rem 0.9rem;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--foreground);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .theme-btn:hover {
+        background: var(--surface-subtle);
+      }
+
+      /* Container chính của trang */
+      .main-content {
+        max-width: 1360px;
+        margin: 2rem auto;
+        padding: 0 1.5rem;
+      }
+
+      .page-intro {
+        margin-bottom: 2.5rem;
+      }
+
+      .kicker {
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .kicker-num {
+        color: var(--primary);
+        font-weight: 700;
+      }
+
+      .page-title {
+        font-size: clamp(1.875rem, 3vw, 2.5rem);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.2;
+        color: var(--foreground);
+        margin-bottom: 0.75rem;
+      }
+
+      .page-desc {
+        font-size: 0.9375rem;
+        color: var(--muted);
+        max-width: 780px;
+        line-height: 1.65;
+      }
+
+      /* Wireframe Cards Container */
+      .wireframes-list {
+        display: flex;
+        flex-direction: column;
+        gap: 3.5rem;
+      }
+
+      .wireframe-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow-md);
+        transition: border-color 0.2s ease;
+      }
+
+      .wireframe-box:hover {
+        border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+      }
+
+      .wireframe-header-meta {
+        padding: 1.5rem 1.75rem 1.25rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+        background: color-mix(in srgb, var(--surface-subtle) 30%, var(--surface));
+      }
+
+      .meta-left {
+        max-width: 780px;
+      }
+
+      .option-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.6875rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--primary);
+        margin-bottom: 0.35rem;
+      }
+
+      .option-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--foreground);
+        margin-bottom: 0.4rem;
+      }
+
+      .option-desc {
+        font-size: 0.875rem;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .btn-pick {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.55rem 1.15rem;
+        border-radius: var(--radius-md);
+        border: none;
+        background: var(--primary);
+        color: var(--primary-fg);
+        font-family: var(--font-sans);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 2px 6px color-mix(in srgb, var(--primary) 30%, transparent);
+        transition: all 0.18s ease;
+      }
+
+      .btn-pick:hover {
+        background: var(--primary-hover);
+        transform: translateY(-1px);
+      }
+
+      /* Khung mô phỏng Header trong ngữ cảnh trang */
+      .canvas-preview-stage {
+        padding: 2rem 1.5rem 3rem;
+        background: repeating-linear-gradient(
+          -45deg,
+          color-mix(in srgb, var(--bg) 96%, #000) 0px,
+          color-mix(in srgb, var(--bg) 96%, #000) 10px,
+          var(--bg) 10px,
+          var(--bg) 20px
+        );
+        position: relative;
+        min-height: 180px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+      }
+
+      .stage-backdrop-mock {
+        margin-top: 1.5rem;
+        padding: 1.5rem;
+        border-radius: var(--radius-md);
+        border: 1px dashed var(--border-strong);
+        background: color-mix(in srgb, var(--surface) 60%, transparent);
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.8125rem;
+      }
+
+      /* ========================================================
+         KIỂU 1: CLEAN MINIMALIST SAAS (Chuẩn evondevKit)
+         ======================================================== */
+      .header-style-1 {
+        background: color-mix(in srgb, var(--surface) 95%, transparent);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+        height: 64px;
+        width: 100%;
+        box-shadow: var(--shadow-sm);
+        border-radius: 8px 8px 0 0;
+      }
+
+      .style-1-container {
+        max-width: 1280px;
+        margin: 0 auto;
+        height: 100%;
+        padding: 0 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+      }
+
+      /* Logo */
+      .brand-box {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        text-decoration: none;
+      }
+
+      .brand-icon-sq {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        background: var(--primary);
+        color: var(--primary-fg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        box-shadow: 0 2px 6px color-mix(in srgb, var(--primary) 28%, transparent);
+      }
+
+      .brand-title-wrap {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .brand-main-text {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--foreground);
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+      }
+
+      .brand-sub-text {
+        font-size: 0.65rem;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      /* Nav Links */
+      .nav-links-row {
+        display: flex;
+        align-items: center;
+        gap: 1.85rem;
+      }
+
+      .nav-anchor {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #475569;
+        text-decoration: none;
+        transition: color 0.15s ease;
+      }
+
+      [data-theme="dark"] .nav-anchor {
+        color: #94a3b8;
+      }
+
+      .nav-anchor:hover {
+        color: var(--foreground);
+      }
+
+      .nav-anchor.active {
+        color: var(--foreground);
+        font-weight: 600;
+      }
+
+      /* Action cluster */
+      .actions-cluster {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .icon-btn-ghost {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        color: #64748b;
+        background: transparent;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .icon-btn-ghost:hover {
+        color: var(--foreground);
+        background: var(--surface-subtle);
+      }
+
+      .segmented-lang-pill {
+        display: inline-flex;
+        align-items: center;
+        background: color-mix(in srgb, var(--foreground) 6%, transparent);
+        padding: 2px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+      }
+
+      .pill-opt {
+        border: none;
+        background: transparent;
+        color: #64748b;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 3px 8px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      .pill-opt.active {
+        background: var(--surface);
+        color: var(--foreground);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      }
+
+      .btn-cta-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.45rem 1rem;
+        border-radius: 8px;
+        border: none;
+        background: var(--primary);
+        color: var(--primary-fg);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 2px 6px color-mix(in srgb, var(--primary) 28%, transparent);
+        transition: all 0.18s ease;
+      }
+
+      .btn-cta-pill:hover {
+        background: var(--primary-hover);
+        transform: translateY(-1px);
+      }
+
+      /* ========================================================
+         KIỂU 2: MARITIME OPERATIONAL CONSOLE (Điều hành Tác nghiệp)
+         ======================================================== */
+      .header-style-2 {
+        background: var(--surface);
+        border-bottom: 2px solid var(--border-strong);
+        height: 68px;
+        width: 100%;
+        box-shadow: var(--shadow-sm);
+        border-radius: 8px 8px 0 0;
+      }
+
+      .style-2-container {
+        max-width: 1340px;
+        margin: 0 auto;
+        height: 100%;
+        padding: 0 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.25rem;
+      }
+
+      .style-2-left {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+      }
+
+      .radar-pulse-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.25rem 0.65rem;
+        background: #ecfdf5;
+        color: #065f46;
+        border: 1px solid #a7f3d0;
+        border-radius: var(--radius-full);
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+
+      [data-theme="dark"] .radar-pulse-badge {
+        background: rgba(16, 185, 129, 0.12);
+        color: #34d399;
+        border-color: rgba(16, 185, 129, 0.3);
+      }
+
+      .pulse-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #10b981;
+        box-shadow: 0 0 6px #10b981;
+        animation: pulseRadar 1.8s infinite;
+      }
+
+      @keyframes pulseRadar {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+        70% { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+      }
+
+      /* Search Box */
+      .quick-search-box {
+        flex: 1;
+        max-width: 380px;
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .search-input-field {
+        width: 100%;
+        height: 38px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-strong);
+        background: var(--bg);
+        color: var(--foreground);
+        padding: 0 2.5rem 0 2.25rem;
+        font-size: 0.8125rem;
+        font-family: var(--font-sans);
+        transition: all 0.15s ease;
+      }
+
+      .search-input-field:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent);
+      }
+
+      .search-icon-left {
+        position: absolute;
+        left: 0.75rem;
+        color: var(--muted);
+        font-size: 0.875rem;
+        pointer-events: none;
+      }
+
+      .kbd-shortcut {
+        position: absolute;
+        right: 0.5rem;
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        padding: 1px 5px;
+        border-radius: 4px;
+        border: 1px solid var(--border-strong);
+        background: var(--surface);
+        color: var(--muted);
+      }
+
+      /* Style 2 Right Telemetry */
+      .style-2-right {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+      }
+
+      .utc-clock {
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        background: var(--surface-subtle);
+        padding: 0.35rem 0.75rem;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        color: var(--foreground);
+        letter-spacing: 0.04em;
+      }
+
+      .weather-alert-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.75rem;
+        color: #b45309;
+        background: #fffbeb;
+        padding: 0.35rem 0.65rem;
+        border-radius: 6px;
+        border: 1px solid #fde68a;
+        font-weight: 600;
+      }
+
+      [data-theme="dark"] .weather-alert-tag {
+        background: rgba(245, 158, 11, 0.12);
+        color: #fbbf24;
+        border-color: rgba(245, 158, 11, 0.3);
+      }
+
+      .officer-badge {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+        background: var(--surface);
+      }
+
+      .officer-avatar-sq {
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        background: color-mix(in srgb, var(--primary) 15%, transparent);
+        color: var(--primary);
+        font-weight: 700;
+        font-size: 0.7rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .officer-title {
+        font-size: 0.75rem;
+        font-weight: 600;
+        line-height: 1.1;
+      }
+
+      .officer-shift {
+        font-size: 0.65rem;
+        color: var(--muted);
+      }
+
+      /* ========================================================
+         KIỂU 3: FLOATING ISLAND DOCK (Đảo Nổi Glassmorphic Pill)
+         ======================================================== */
+      .header-style-3-wrapper {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        padding: 1rem 0 0.5rem;
+      }
+
+      .header-style-3 {
+        width: 94%;
+        max-width: 1120px;
+        height: 58px;
+        background: color-mix(in srgb, var(--surface) 82%, transparent);
+        backdrop-filter: blur(20px) saturate(180%);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        border: 1px solid color-mix(in srgb, var(--border-strong) 60%, transparent);
+        border-radius: var(--radius-full);
+        box-shadow: var(--shadow-floating);
+        padding: 0 1.25rem 0 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+      }
+
+      .style-3-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 800;
+        font-size: 1.05rem;
+        letter-spacing: -0.02em;
+      }
+
+      .style-3-logo-dot {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: var(--primary);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+      }
+
+      /* Capsule Pills Navigation */
+      .capsule-nav {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        background: color-mix(in srgb, var(--foreground) 4%, transparent);
+        padding: 4px;
+        border-radius: var(--radius-full);
+        border: 1px solid var(--border);
+      }
+
+      .capsule-item {
+        padding: 5px 14px;
+        border-radius: var(--radius-full);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: #475569;
+        text-decoration: none;
+        transition: all 0.15s ease;
+      }
+
+      [data-theme="dark"] .capsule-item {
+        color: #94a3b8;
+      }
+
+      .capsule-item:hover {
+        color: var(--foreground);
+      }
+
+      .capsule-item.active {
+        background: var(--surface);
+        color: var(--foreground);
+        font-weight: 600;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      }
+
+      .btn-pill-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.5rem 1.15rem;
+        border-radius: var(--radius-full);
+        border: none;
+        background: var(--primary);
+        color: #fff;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 2px 8px color-mix(in srgb, var(--primary) 35%, transparent);
+        transition: all 0.2s ease;
+      }
+
+      .btn-pill-action:hover {
+        background: var(--primary-hover);
+        transform: scale(1.02);
+      }
+
+      /* ========================================================
+         KIỂU 4: DUAL-DECK ENTERPRISE (2 Tầng Tác Nghiệp & Giám Sát)
+         ======================================================== */
+      .header-style-4 {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        width: 100%;
+        box-shadow: var(--shadow-sm);
+        border-radius: 8px 8px 0 0;
+      }
+
+      .deck-top-bar {
+        background: var(--surface-subtle);
+        border-bottom: 1px solid var(--border);
+        height: 32px;
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+
+      .deck-top-container {
+        max-width: 1280px;
+        margin: 0 auto;
+        height: 100%;
+        padding: 0 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .top-meta-left {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+      }
+
+      .meta-ticker {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .dot-green {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #10b981;
+      }
+
+      .top-meta-right {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .deck-main-bar {
+        height: 60px;
+      }
+
+      .deck-main-container {
+        max-width: 1280px;
+        margin: 0 auto;
+        height: 100%;
+        padding: 0 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+      }
+
+      .mega-nav-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #475569;
+        cursor: pointer;
+      }
+
+      [data-theme="dark"] .mega-nav-item {
+        color: #94a3b8;
+      }
+
+      .mega-nav-item:hover {
+        color: var(--foreground);
+      }
+
+      .mega-chevron {
+        font-size: 0.65rem;
+        opacity: 0.6;
+      }
+
+      /* So sánh ưu nhược điểm */
+      .pros-cons-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+      }
+
+      .comparison-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 1.25rem;
+      }
+
+      .comp-header {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--foreground);
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .comp-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        font-size: 0.8125rem;
+        color: var(--muted);
+      }
+
+      .comp-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.4rem;
+      }
+
+      .comp-list li span.icon {
+        color: var(--primary);
+        font-weight: 700;
+      }
+
+      /* Toast thông báo */
+      .toast-msg {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        background: var(--foreground);
+        color: var(--surface);
+        padding: 0.85rem 1.35rem;
+        border-radius: var(--radius-md);
+        font-size: 0.875rem;
+        font-weight: 600;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        display: none;
+        z-index: 999;
+        animation: fadeIn 0.3s ease;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      @media (max-width: 900px) {
+        .nav-links-row, .capsule-nav, .quick-search-box {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Top Control Toolbar -->
+    <header class="top-control-bar">
+      <div class="control-title">
+        <span>⚓ SeaPulse Wireframe Lab</span>
+        <span class="control-badge">class="header-container"</span>
+      </div>
+
+      <div class="filter-buttons" role="tablist">
+        <button class="filter-btn active" onclick="filterOption('all')">Tất cả 4 kiểu</button>
+        <button class="filter-btn" onclick="filterOption('opt1')">1. Clean Minimalist SaaS</button>
+        <button class="filter-btn" onclick="filterOption('opt2')">2. Operational Console</button>
+        <button class="filter-btn" onclick="filterOption('opt3')">3. Floating Island Dock</button>
+        <button class="filter-btn" onclick="filterOption('opt4')">4. Dual-Deck Enterprise</button>
+      </div>
+
+      <button type="button" class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">Giao diện Tối</span>
+      </button>
+    </header>
+
+    <main class="main-content">
+      <div class="page-intro">
+        <div class="kicker">
+          <span class="kicker-num">04</span>
+          <span>/</span>
+          <span>THIẾT KẾ WIREFRAME HEADER CHUẨN D9</span>
+        </div>
+        <h1 class="page-title">Bộ 4 Wireframe cho `header-container`</h1>
+        <p class="page-desc">
+          Các phương án được thiết kế đồng bộ với hệ thống Design System Phương án B (Clean Maritime Enterprise) và thang Typography Inter/JetBrains Mono chuẩn evondevKit. Bạn có thể test trực tiếp các nút bấm, đồng hồ UTC, chuyển ngữ VI/EN và chế độ Sáng/Tối.
+        </p>
+      </div>
+
+      <div class="wireframes-list">
+        <!-- ========================================================
+             PHƯƠNG ÁN 1: CLEAN MINIMALIST SAAS
+             ======================================================== -->
+        <section id="opt1" class="wireframe-box">
+          <div class="wireframe-header-meta">
+            <div class="meta-left">
+              <span class="option-tag">Phương Án 1 · Kiểu Gốc evondevKit</span>
+              <h2 class="option-title">Kiểu 1: Clean Minimalist SaaS (Thoáng đãng & Tinh tế)</h2>
+              <p class="option-desc">
+                Bố cục 3 khối kinh điển: Brand bên trái, thanh điều hướng 5 mục thoáng đãng ở giữa, cụm tiện ích chuẩn mực bên phải (GitHub icon, Language pill `[VI | EN]`, Dark mode toggle, Nút CTA). Phù hợp nhất cho Landing Page giới thiệu sản phẩm.
+              </p>
+            </div>
+            <button class="btn-pick" onclick="selectStyle('Kiểu 1: Clean Minimalist SaaS', 'style1')">
+              <span>✓ Chọn Kiểu 1</span>
+            </button>
+          </div>
+
+          <div class="canvas-preview-stage">
+            <!-- MẪU HEADER 1 -->
+            <header class="header-style-1">
+              <div class="style-1-container header-container">
+                <!-- Brand -->
+                <div class="brand-box">
+                  <div class="brand-icon-sq">⚓</div>
+                  <div class="brand-title-wrap">
+                    <span class="brand-main-text">SeaPulse</span>
+                    <span class="brand-sub-text">Maritime VTS</span>
+                  </div>
+                </div>
+
+                <!-- Nav links -->
+                <nav class="nav-links-row">
+                  <a href="#" class="nav-anchor active">Tổng quan</a>
+                  <a href="#" class="nav-anchor">Năng lực</a>
+                  <a href="#" class="nav-anchor">Design System</a>
+                  <a href="#" class="nav-anchor">Chuẩn S-57</a>
+                  <a href="#" class="nav-anchor">Hải đồ Live</a>
+                </nav>
+
+                <!-- Actions -->
+                <div class="actions-cluster">
+                  <button class="icon-btn-ghost" title="GitHub Repository">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                      <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+                    </svg>
+                  </button>
+
+                  <div class="segmented-lang-pill">
+                    <button class="pill-opt active" onclick="switchLang('vi', this)">VI</button>
+                    <button class="pill-opt" onclick="switchLang('en', this)">EN</button>
+                  </div>
+
+                  <button class="icon-btn-ghost" title="Chuyển chế độ sáng/tối" onclick="toggleTheme()">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                  </button>
+
+                  <button class="btn-cta-pill">Vào VTS Live →</button>
+                </div>
+              </div>
+            </header>
+
+            <div class="stage-backdrop-mock">
+              Vùng nội dung bên dưới (Hero Section canvas sóng biển & tàu trồi sụt theo đợt sóng)
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================
+             PHƯƠNG ÁN 2: MARITIME OPERATIONAL CONSOLE
+             ======================================================== -->
+        <section id="opt2" class="wireframe-box">
+          <div class="wireframe-header-meta">
+            <div class="meta-left">
+              <span class="option-tag">Phương Án 2 · Chuyên Nghiệp Hàng Hải</span>
+              <h2 class="option-title">Kiểu 2: Maritime Operational Console (Bảng Tác Nghiệp VTS)</h2>
+              <p class="option-desc">
+                Tích hợp ngay các chỉ số sống: Đèn nhấp nháy bám radar AIS (`● 24 Tàu trên luồng`), thanh tìm kiếm nhanh tàu thuyền IMO/MMSI với phím tắt `⌘K`, đồng hồ UTC Live và cảnh báo thời tiết luồng hàng hải.
+              </p>
+            </div>
+            <button class="btn-pick" onclick="selectStyle('Kiểu 2: Maritime Operational Console', 'style2')">
+              <span>✓ Chọn Kiểu 2</span>
+            </button>
+          </div>
+
+          <div class="canvas-preview-stage">
+            <!-- MẪU HEADER 2 -->
+            <header class="header-style-2">
+              <div class="style-2-container header-container">
+                <!-- Left: Brand + Radar State -->
+                <div class="style-2-left">
+                  <div class="brand-box">
+                    <div class="brand-icon-sq" style="background: #0284c7;">⚓</div>
+                    <div class="brand-title-wrap">
+                      <span class="brand-main-text">SeaPulse VTS</span>
+                      <span class="brand-sub-text">CẢNG VỤ KHU VỰC III</span>
+                    </div>
+                  </div>
+
+                  <div class="radar-pulse-badge">
+                    <span class="pulse-dot"></span>
+                    <span>24 Tàu trên luồng</span>
+                  </div>
+                </div>
+
+                <!-- Middle: Command Search Bar -->
+                <div class="quick-search-box">
+                  <span class="search-icon-left">🔍</span>
+                  <input
+                    type="text"
+                    class="search-input-field"
+                    placeholder="Tìm tàu IMO, MMSI, phân khu luồng..."
+                  />
+                  <kbd class="kbd-shortcut">⌘K</kbd>
+                </div>
+
+                <!-- Right: UTC Clock + Weather Alert + Profile -->
+                <div class="style-2-right">
+                  <div class="utc-clock live-utc-clock">UTC 04:59:15</div>
+
+                  <div class="weather-alert-tag">
+                    <span>⚠️</span>
+                    <span>Sóng 1.2m · Gió C3</span>
+                  </div>
+
+                  <div class="segmented-lang-pill">
+                    <button class="pill-opt active" onclick="switchLang('vi', this)">VI</button>
+                    <button class="pill-opt" onclick="switchLang('en', this)">EN</button>
+                  </div>
+
+                  <div class="officer-badge">
+                    <div class="officer-avatar-sq">VTS</div>
+                    <div>
+                      <div class="officer-title">Trực ban</div>
+                      <div class="officer-shift">Ca Vũng Tàu</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </header>
+
+            <div class="stage-backdrop-mock">
+              Vùng nội dung bên dưới (Màn hình điều hành hải đồ thời gian thực & radar bờ biển)
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================
+             PHƯƠNG ÁN 3: FLOATING ISLAND DOCK
+             ======================================================== -->
+        <section id="opt3" class="wireframe-box">
+          <div class="wireframe-header-meta">
+            <div class="meta-left">
+              <span class="option-tag">Phương Án 3 · Xu Hướng Hiện Đại 2026</span>
+              <h2 class="option-title">Kiểu 3: Floating Island Dock (Đảo Nổi Glassmorphic Pill)</h2>
+              <p class="option-desc">
+                Header dạng "đảo nổi" lơ lửng cách mép trên 16px, bo cong viên thuốc `rounded-full` với hiệu ứng kính mờ (glassmorphism blur 20px). Tối ưu để không che khuất bầu trời và canvas sóng biển bên dưới.
+              </p>
+            </div>
+            <button class="btn-pick" onclick="selectStyle('Kiểu 3: Floating Island Dock', 'style3')">
+              <span>✓ Chọn Kiểu 3</span>
+            </button>
+          </div>
+
+          <div class="canvas-preview-stage">
+            <!-- MẪU HEADER 3 -->
+            <div class="header-style-3-wrapper">
+              <header class="header-style-3 header-container">
+                <!-- Brand -->
+                <div class="style-3-brand">
+                  <div class="style-3-logo-dot">⚓</div>
+                  <span>SeaPulse</span>
+                </div>
+
+                <!-- Capsule Navigation -->
+                <nav class="capsule-nav">
+                  <a href="#" class="capsule-item active">Tổng quan</a>
+                  <a href="#" class="capsule-item">Năng lực</a>
+                  <a href="#" class="capsule-item">Design System</a>
+                  <a href="#" class="capsule-item">Chuẩn S-57</a>
+                  <a href="#" class="capsule-item">ECDIS Live</a>
+                </nav>
+
+                <!-- Actions -->
+                <div style="display: flex; align-items: center; gap: 0.65rem;">
+                  <div class="segmented-lang-pill">
+                    <button class="pill-opt active" onclick="switchLang('vi', this)">VI</button>
+                    <button class="pill-opt" onclick="switchLang('en', this)">EN</button>
+                  </div>
+
+                  <button class="icon-btn-ghost" onclick="toggleTheme()" title="Đổi theme">
+                    🌙
+                  </button>
+
+                  <button class="btn-pill-action">
+                    <span>Khởi động VTS</span>
+                    <span>→</span>
+                  </button>
+                </div>
+              </header>
+            </div>
+
+            <div class="stage-backdrop-mock">
+              Vùng nội dung bên dưới (Các tia sáng mặt trời và sóng biển lọt qua viền kính nổi)
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================
+             PHƯƠNG ÁN 4: DUAL-DECK ENTERPRISE
+             ======================================================== -->
+        <section id="opt4" class="wireframe-box">
+          <div class="wireframe-header-meta">
+            <div class="meta-left">
+              <span class="option-tag">Phương Án 4 · Hệ Thống Doanh Nghiệp & Cảng Biển Lớn</span>
+              <h2 class="option-title">Kiểu 4: Dual-Deck Enterprise (2 Tầng Tác Nghiệp Đa Phân Hệ)</h2>
+              <p class="option-desc">
+                Tầng trên (Deck 1) hiển thị thông số luồng, hotline cứu hộ 24/7 và trạng thái trạm AIS. Tầng dưới (Deck 2) chứa logo, menu đa cấp (Mega-menu) và các nút điều hướng nghiệp vụ cảng vụ & vận đơn.
+              </p>
+            </div>
+            <button class="btn-pick" onclick="selectStyle('Kiểu 4: Dual-Deck Enterprise', 'style4')">
+              <span>✓ Chọn Kiểu 4</span>
+            </button>
+          </div>
+
+          <div class="canvas-preview-stage">
+            <!-- MẪU HEADER 4 -->
+            <header class="header-style-4">
+              <!-- Deck 1: Sub-bar -->
+              <div class="deck-top-bar">
+                <div class="deck-top-container">
+                  <div class="top-meta-left">
+                    <span class="meta-ticker"><span class="dot-green"></span> Trạm AIS Vũng Tàu: Hoạt động tốt</span>
+                    <span>•</span>
+                    <span>Kênh trực VHF: Ch. 16 (156.800 MHz)</span>
+                    <span>•</span>
+                    <span>Cứu hộ hàng hải: 1900-1122</span>
+                  </div>
+                  <div class="top-meta-right">
+                    <span class="live-utc-clock">UTC 04:59:15</span>
+                    <span>•</span>
+                    <span>Phiên bản v1.0.4 Maritime Pro</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Deck 2: Main Bar -->
+              <div class="deck-main-bar">
+                <div class="deck-main-container header-container">
+                  <div class="brand-box">
+                    <div class="brand-icon-sq">⚓</div>
+                    <div class="brand-title-wrap">
+                      <span class="brand-main-text">SeaPulse Maritime</span>
+                      <span class="brand-sub-text">HỆ THỐNG ĐIỀU HÀNH LUỒNG QUỐC GIA</span>
+                    </div>
+                  </div>
+
+                  <nav class="nav-links-row">
+                    <div class="mega-nav-item">
+                      <span>Giám sát Luồng</span>
+                      <span class="mega-chevron">▾</span>
+                    </div>
+                    <div class="mega-nav-item">
+                      <span>Cầu bến & Cảng</span>
+                      <span class="mega-chevron">▾</span>
+                    </div>
+                    <div class="mega-nav-item">
+                      <span>Vận đơn Logistics</span>
+                      <span class="mega-chevron">▾</span>
+                    </div>
+                    <div class="mega-nav-item">
+                      <span>Tiêu chuẩn IHO/ECDIS</span>
+                    </div>
+                  </nav>
+
+                  <div class="actions-cluster">
+                    <div class="segmented-lang-pill">
+                      <button class="pill-opt active" onclick="switchLang('vi', this)">VI</button>
+                      <button class="pill-opt" onclick="switchLang('en', this)">EN</button>
+                    </div>
+                    <button class="btn-cta-pill">Trung Tâm Điều Hành →</button>
+                  </div>
+                </div>
+              </div>
+            </header>
+
+            <div class="stage-backdrop-mock">
+              Vùng nội dung bên dưới (Dashboard phân tích tàu thuyền và bảng điều phối)
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Bảng so sánh 4 phương án -->
+      <div class="pros-cons-grid">
+        <div class="comparison-card">
+          <div class="comp-header">
+            <span>Kiểu 1: Clean SaaS</span>
+            <span class="control-badge">Phổ biến nhất</span>
+          </div>
+          <ul class="comp-list">
+            <li><span class="icon">✓</span> Thoáng đãng, đúng chất evondevKit & Scandinavian Paper.</li>
+            <li><span class="icon">✓</span> Tối ưu cho màn giới thiệu Landing Page.</li>
+            <li><span class="icon">•</span> Ít không gian nếu muốn hiển thị dữ liệu radar trực tiếp.</li>
+          </ul>
+        </div>
+
+        <div class="comparison-card">
+          <div class="comp-header">
+            <span>Kiểu 2: Operational Console</span>
+            <span class="control-badge">Chuyên sâu VTS</span>
+          </div>
+          <ul class="comp-list">
+            <li><span class="icon">✓</span> Có ngay đồng hồ UTC, cảnh báo thời tiết và tìm tàu `⌘K`.</li>
+            <li><span class="icon">✓</span> Chuẩn phong cách phần mềm hàng hải nghiệp vụ.</li>
+            <li><span class="icon">•</span> Cần nhiều diện tích chiều ngang hơn.</li>
+          </ul>
+        </div>
+
+        <div class="comparison-card">
+          <div class="comp-header">
+            <span>Kiểu 3: Floating Island</span>
+            <span class="control-badge">Xu hướng 2026</span>
+          </div>
+          <ul class="comp-list">
+            <li><span class="icon">✓</span> Nổi bật vẻ hiện đại, công nghệ cao, glassmorphism.</li>
+            <li><span class="icon">✓</span> Không che khuất bầu trời & mặt trời của canvas sóng.</li>
+            <li><span class="icon">•</span> Số lượng menu nên giới hạn dưới 5 mục.</li>
+          </ul>
+        </div>
+
+        <div class="comparison-card">
+          <div class="comp-header">
+            <span>Kiểu 4: Dual-Deck</span>
+            <span class="control-badge">Enterprise Cảng vụ</span>
+          </div>
+          <ul class="comp-list">
+            <li><span class="icon">✓</span> Chứa được thông tin cứu hộ, trạm AIS, VHF Channel.</li>
+            <li><span class="icon">✓</span> Mở rộng được mega-menu cho nhiều phân hệ lớn.</li>
+            <li><span class="icon">•</span> Chiều cao 92px tốn diện tích màn hình hơn.</li>
+          </ul>
+        </div>
+      </div>
+    </main>
+
+    <!-- Toast Notification khi người dùng chọn -->
+    <div id="toastBox" class="toast-msg"></div>
+
+    <script>
+      // 1. Live UTC Clock
+      function updateUtc() {
+        const now = new Date();
+        const h = String(now.getUTCHours()).padStart(2, '0');
+        const m = String(now.getUTCMinutes()).padStart(2, '0');
+        const s = String(now.getUTCSeconds()).padStart(2, '0');
+        const text = `UTC ${h}:${m}:${s}`;
+        document.querySelectorAll('.live-utc-clock').forEach(el => {
+          el.textContent = text;
+        });
+      }
+      setInterval(updateUtc, 1000);
+      updateUtc();
+
+      // 2. Theme Toggle
+      function toggleTheme() {
+        const current = document.documentElement.getAttribute('data-theme') || 'light';
+        const next = current === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        
+        const icon = document.getElementById('themeIcon');
+        const label = document.getElementById('themeLabel');
+        if (next === 'dark') {
+          icon.textContent = '☀️';
+          label.textContent = 'Giao diện Sáng';
+        } else {
+          icon.textContent = '🌙';
+          label.textContent = 'Giao diện Tối';
+        }
+      }
+
+      // 3. Switch Language
+      function switchLang(lang, btn) {
+        document.querySelectorAll('.lang-pill').forEach(pill => {
+          pill.querySelectorAll('.pill-opt').forEach(b => {
+            b.classList.toggle('active', b.textContent.trim().toLowerCase() === lang.toLowerCase());
+          });
+        });
+        showToast(lang === 'vi' ? 'Đã chuyển sang Tiếng Việt (VI)' : 'Switched to English (EN)');
+      }
+
+      // 4. Lọc hiển thị từng kiểu
+      function filterOption(optId) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        event.target.classList.add('active');
+
+        const sections = ['opt1', 'opt2', 'opt3', 'opt4'];
+        if (optId === 'all') {
+          sections.forEach(id => {
+            document.getElementById(id).style.display = 'block';
+          });
+        } else {
+          sections.forEach(id => {
+            document.getElementById(id).style.display = (id === optId) ? 'block' : 'none';
+          });
+        }
+      }
+
+      // 5. Chọn Style và báo lại
+      function selectStyle(name, styleKey) {
+        showToast(`Bạn đã chọn: ${name}. Hãy báo cho AI trên chat để áp dụng ngay vào LandingHeader.vue!`);
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toastBox');
+        toast.textContent = msg;
+        toast.style.display = 'block';
+        setTimeout(() => {
+          toast.style.display = 'none';
+        }, 4000);
+      }
+    </script>
+  </body>
+</html>
+

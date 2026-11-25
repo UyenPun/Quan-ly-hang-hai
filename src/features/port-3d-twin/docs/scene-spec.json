@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "artifact": "seapulse-port-3d-digital-twin",
+  "stack": "Vue 3 + Vite + Three.js 0.180.0",
+  "catalog_records": [
+    "knowledge.style-stylized-realism",
+    "knowledge.lighting-mood-dusk-golden-hour",
+    "knowledge.lighting-mood-overcast-soft",
+    "knowledge.lighting-mood-night-lantern",
+    "recipe.loading-dock-resource-board"
+  ],
+  "entities": [
+    { "id": "vessel", "role": "Hero 01 - Sculpted container ship with cutaway cargo holds and rotating propeller/radars" },
+    { "id": "crane", "role": "Hero 02 - Articulated STS gantry crane with traversing trolley, 4 dynamic cables, and twistlock spreader" },
+    { "id": "container", "role": "Active 40ft corrugated ISO container bound to ship -> spreader -> AGV ownership" },
+    { "id": "agv", "role": "Autonomous yard tractor synchronized on quay lane z = -15.0 m" },
+    { "id": "quay", "role": "Concrete pier on pilings with rubber fenders, bollards, catenary hawsers, and yard stacks" },
+    { "id": "vts", "role": "Breakwater coastal VTS radar tower & night lighthouse" },
+    { "id": "buoys", "role": "Port/Starboard IALA buoys bobbing with swell and flashing Fl(2) 4.0s" }
+  ],
+  "views": ["overview", "vessel", "crane", "quay", "vts", "top"],
+  "lighting_modes": ["dusk", "daylight", "night"],
+  "render_modes": ["pbr", "cutaway", "wireframe"],
+  "kinematics": {
+    "cycle_duration_s": 16.0,
+    "phases": ["approach", "lock", "hoist", "trolley", "lower", "release"]
+  }
+}
+

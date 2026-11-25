@@ -1,0 +1,1167 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wireframe: Bộ Linh Kiện (Components) Chuẩn evon:ui-ux cho SeaPulse VTS</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+
+        /* Palette: Phương án B - Clean Maritime Enterprise */
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --primary-fg: #ffffff;
+        --primary-light: #eff6ff;
+
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --surface-subtle: #f1f5f9;
+        --foreground: #0f172a;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --border-strong: #cbd5e1;
+
+        --danger: #dc2626;
+        --danger-bg: #fef2f2;
+        --warning: #d97706;
+        --warning-bg: #fffbeb;
+        --success: #16a34a;
+        --success-bg: #f0fdf4;
+
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+        --radius-xl: 20px;
+        --radius-full: 9999px;
+
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+        --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.05), 0 4px 16px rgba(0, 0, 0, 0.04);
+        --shadow-lg: 0 10px 30px -4px rgba(15, 23, 42, 0.08), 0 4px 6px -2px rgba(15, 23, 42, 0.03);
+      }
+
+      [data-theme="dark"] {
+        --primary: #3b82f6;
+        --primary-hover: #60a5fa;
+        --primary-fg: #ffffff;
+        --primary-light: rgba(59, 130, 246, 0.15);
+
+        --bg: #090e17;
+        --surface: #111827;
+        --surface-subtle: #1e293b;
+        --foreground: #f8fafc;
+        --muted: #94a3b8;
+        --border: #1f2937;
+        --border-strong: #374151;
+
+        --danger: #f87171;
+        --danger-bg: rgba(239, 68, 68, 0.15);
+        --warning: #fbbf24;
+        --warning-bg: rgba(245, 158, 11, 0.15);
+        --success: #4ade80;
+        --success-bg: rgba(34, 197, 94, 0.15);
+
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+        --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+        --shadow-lg: 0 14px 34px -4px rgba(0, 0, 0, 0.6);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: var(--font-sans);
+        background-color: var(--bg);
+        color: var(--foreground);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        padding-bottom: 6rem;
+      }
+
+      /* TOP BAR */
+      .top-toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: color-mix(in srgb, var(--surface) 90%, transparent);
+        backdrop-filter: blur(16px);
+        border-bottom: 1px solid var(--border);
+        padding: 0.75rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .toolbar-left {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .logo-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 700;
+        font-size: 0.9375rem;
+        color: var(--foreground);
+      }
+
+      .logo-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: var(--radius-full);
+        background: var(--primary);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+      }
+
+      .toolbar-badge {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        font-weight: 700;
+        color: var(--primary);
+        background: var(--primary-light);
+        padding: 2px 8px;
+        border-radius: var(--radius-full);
+        border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
+      }
+
+      .toolbar-right {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .btn-tool {
+        font-family: var(--font-sans);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        padding: 0.4rem 0.85rem;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--foreground);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        transition: all 0.15s ease;
+      }
+
+      .btn-tool:hover {
+        border-color: var(--border-strong);
+        background: var(--surface-subtle);
+      }
+
+      .btn-tool.primary {
+        background: var(--primary);
+        color: var(--primary-fg);
+        border-color: var(--primary);
+      }
+
+      .btn-tool.primary:hover {
+        background: var(--primary-hover);
+      }
+
+      /* MAIN CONTAINER */
+      .page-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2.5rem 1.5rem;
+      }
+
+      /* KICKER & HEADINGS */
+      .kicker-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        font-weight: 700;
+        letter-spacing: 0.075em;
+        text-transform: uppercase;
+        color: var(--primary);
+        margin-bottom: 0.6rem;
+      }
+
+      .kicker-num {
+        color: var(--foreground);
+      }
+
+      .kicker-sep {
+        color: var(--muted);
+      }
+
+      .page-title {
+        font-size: clamp(2rem, 3.5vw, 2.75rem);
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+        color: var(--foreground);
+        margin-bottom: 0.85rem;
+      }
+
+      .page-desc {
+        font-size: 1rem;
+        line-height: 1.65;
+        color: var(--muted);
+        max-width: 720px;
+        margin-bottom: 2.5rem;
+      }
+
+      /* SECTION WRAPPER */
+      .component-showcase-section {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        padding: 2.25rem;
+        margin-bottom: 2.5rem;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .section-lead {
+        margin-bottom: 1.75rem;
+      }
+
+      .section-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        color: var(--foreground);
+        margin-bottom: 0.35rem;
+      }
+
+      .section-subtitle {
+        font-size: 0.9375rem;
+        color: var(--muted);
+      }
+
+      /* ============================================================
+         KHỐI 1: BỘ 3 CARDS ĐẶC TRƯNG EVONDEVKIT (Phỏng tác theo Ảnh 2)
+         ============================================================ */
+      .feature-cards-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.25rem;
+      }
+
+      @media (max-width: 980px) {
+        .feature-cards-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .feature-card {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .feature-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-card);
+        border-color: var(--border-strong);
+      }
+
+      .card-header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+      }
+
+      .card-title {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: var(--foreground);
+        line-height: 1.35;
+      }
+
+      .card-badge-beta {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        font-weight: 700;
+        padding: 2px 6px;
+        border-radius: var(--radius-sm);
+        background: color-mix(in srgb, var(--foreground) 8%, transparent);
+        color: var(--muted);
+        border: 1px solid var(--border);
+        letter-spacing: 0.05em;
+      }
+
+      .card-desc {
+        font-size: 0.875rem;
+        line-height: 1.6;
+        color: var(--muted);
+        margin-bottom: 1.25rem;
+      }
+
+      /* PREVIEW 1: Interactive Wireframe Switcher (Card 1) */
+      .card-preview-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 1rem;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .segmented-pill-row {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.75rem;
+        margin-bottom: 0.85rem;
+      }
+
+      .segmented-label {
+        color: var(--muted);
+        margin-right: 0.25rem;
+      }
+
+      .seg-btn {
+        padding: 3px 10px;
+        border-radius: var(--radius-full);
+        font-size: 0.75rem;
+        font-weight: 600;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--muted);
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .seg-btn.active {
+        background: var(--surface);
+        color: var(--foreground);
+        border-color: var(--border-strong);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      }
+
+      .color-dot-indicator {
+        width: 14px;
+        height: 14px;
+        border-radius: 4px;
+        background: var(--primary);
+        display: inline-block;
+        margin-left: auto;
+      }
+
+      .wireframe-visual-mini {
+        border: 1px dashed var(--border-strong);
+        border-radius: var(--radius-sm);
+        padding: 0.75rem;
+        background: var(--bg);
+        font-size: 0.75rem;
+      }
+
+      .mock-bar {
+        height: 6px;
+        background: var(--border);
+        border-radius: 9999px;
+        margin-bottom: 6px;
+      }
+
+      .mock-bar.w-70 { width: 70%; }
+      .mock-bar.w-40 { width: 40%; }
+      .mock-bar.accent { background: var(--primary); }
+
+      /* PREVIEW 2: Live Audit Table (Card 2) */
+      .audit-table-mini {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.75rem;
+      }
+
+      .audit-table-mini th {
+        text-align: left;
+        padding: 0.4rem 0.5rem;
+        color: var(--muted);
+        font-weight: 600;
+        border-bottom: 1px solid var(--border);
+        font-family: var(--font-mono);
+      }
+
+      .audit-table-mini td {
+        padding: 0.5rem 0.5rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .audit-table-mini tr:last-child td {
+        border-bottom: none;
+      }
+
+      .level-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-weight: 600;
+      }
+
+      .level-pill.danger { color: var(--danger); }
+      .level-pill.warning { color: var(--warning); }
+
+      .pulse-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background-color: currentColor;
+      }
+
+      /* PREVIEW 3: Mobile Phone Frame Mockup (Card 3) */
+      .phone-frame-mockup {
+        width: 180px;
+        margin: 0 auto;
+        background: #0f172a;
+        padding: 8px 6px;
+        border-radius: 22px;
+        box-shadow: 0 12px 24px rgba(0,0,0,0.2);
+        border: 2px solid #334155;
+      }
+
+      .phone-screen {
+        background: var(--surface);
+        border-radius: 16px;
+        padding: 8px;
+        font-size: 0.7rem;
+      }
+
+      .phone-header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+
+      .phone-item {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 6px;
+        margin-bottom: 5px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .phone-btn-action {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--primary);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        font-weight: 700;
+      }
+
+      /* ============================================================
+         KHỐI 2: METRIC KPI CARDS KÈM LIVE TELEMETRY SPARKLINE
+         ============================================================ */
+      .metric-grid-4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+      }
+
+      @media (max-width: 900px) {
+        .metric-grid-4 {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .metric-kpi-card {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 1.25rem;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .kpi-title {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 0.4rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .kpi-val {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--foreground);
+        line-height: 1.1;
+        margin-bottom: 0.4rem;
+      }
+
+      .kpi-trend {
+        font-size: 0.75rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-weight: 600;
+      }
+
+      .trend-up { color: var(--success); }
+      .trend-alert { color: var(--danger); }
+
+      /* ============================================================
+         KHỐI 3: TIMELINE HẢI TRÌNH BẾN CẢNG (Interactive Stepper)
+         ============================================================ */
+      .timeline-track-wrap {
+        display: flex;
+        justify-content: space-between;
+        position: relative;
+        padding: 1.5rem 0 0.5rem;
+      }
+
+      .timeline-track-wrap::before {
+        content: '';
+        position: absolute;
+        top: 31px;
+        left: 24px;
+        right: 24px;
+        height: 2px;
+        background: var(--border);
+        z-index: 1;
+      }
+
+      .timeline-step {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        width: 25%;
+      }
+
+      .step-circle {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: var(--surface);
+        border: 2px solid var(--border-strong);
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        transition: all 0.2s ease;
+      }
+
+      .timeline-step.completed .step-circle {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: white;
+      }
+
+      .timeline-step.active .step-circle {
+        background: var(--surface);
+        border-color: var(--primary);
+        color: var(--primary);
+        box-shadow: 0 0 0 4px var(--primary-light);
+      }
+
+      .step-name {
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--foreground);
+        margin-bottom: 2px;
+      }
+
+      .step-meta {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+
+      /* ============================================================
+         KHỐI 4: SLIDE-OVER INSPECTOR PANEL (Soi thông số tàu AIS)
+         ============================================================ */
+      .inspector-card-preview {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+      }
+
+      @media (max-width: 768px) {
+        .inspector-card-preview {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .inspector-radar-view {
+        background: #020617;
+        border-radius: var(--radius-md);
+        height: 180px;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #1e293b;
+      }
+
+      .radar-sweep {
+        position: absolute;
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        border: 1px dashed rgba(56, 189, 248, 0.4);
+      }
+
+      .radar-blip {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #38bdf8;
+        box-shadow: 0 0 10px #38bdf8;
+        position: absolute;
+      }
+
+      .inspector-data-col {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .vessel-badge-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .vessel-name {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: var(--foreground);
+      }
+
+      .vessel-mmsi {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+
+      .param-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+        margin: 0.75rem 0;
+      }
+
+      .param-box {
+        background: var(--surface);
+        padding: 0.5rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+      }
+
+      .param-label {
+        font-size: 0.6875rem;
+        color: var(--muted);
+        text-transform: uppercase;
+      }
+
+      .param-val {
+        font-family: var(--font-mono);
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--foreground);
+      }
+
+      .inspector-actions-row {
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      /* ACTION PROMPT BAR */
+      .action-callout-box {
+        margin-top: 3rem;
+        background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 10%, var(--surface)) 0%, var(--surface) 100%);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-lg);
+        padding: 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+      }
+
+      @media (max-width: 768px) {
+        .action-callout-box {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+
+      .callout-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--foreground);
+        margin-bottom: 0.35rem;
+      }
+
+      .callout-desc {
+        font-size: 0.875rem;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- TOP TOOLBAR -->
+    <header class="top-toolbar">
+      <div class="toolbar-left">
+        <div class="logo-pill">
+          <span class="logo-icon">⚓</span>
+          <span>SeaPulse VTS Components</span>
+        </div>
+        <span class="toolbar-badge">CHUYỂN GIAO TỪ EVON:UI-UX</span>
+      </div>
+
+      <div class="toolbar-right">
+        <button type="button" class="btn-tool" onclick="toggleTheme()">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Giao diện Tối</span>
+        </button>
+        <a href="http://localhost:5173/#standards" class="btn-tool primary" target="_blank">
+          Mở App VTS Live (5173) ↗
+        </a>
+      </div>
+    </header>
+
+    <main class="page-container">
+      <!-- HEADER KICKER -->
+      <div class="kicker-wrap">
+        <span class="kicker-num">01</span>
+        <span class="kicker-sep">/</span>
+        <span class="kicker-text">THƯ VIỆN LINH KIỆN CAO CẤP TỪ EVON:UI-UX</span>
+      </div>
+
+      <h1 class="page-title">Các Component của Skill có thể đưa vào dự án để giao diện đẹp chuẩn mực</h1>
+      <p class="page-desc">
+        Dưới đây là các component đặc trưng nhất lấy từ chính bộ kỹ năng <strong>evon:ui-ux</strong> (như trong ảnh mẫu bạn đã gửi) được tùy biến riêng cho bài toán Hàng hải SeaPulse VTS.
+      </p>
+
+      <!-- ========================================================== -->
+      <!-- SECTION 1: BỘ BA CARDS TÍNH NĂNG ĐẶC TRƯNG CỦA SKILL       -->
+      <!-- ========================================================== -->
+      <section class="component-showcase-section">
+        <div class="section-lead">
+          <div class="kicker-wrap">
+            <span class="kicker-num">01.1</span>
+            <span class="kicker-sep">/</span>
+            <span class="kicker-text">BỘ 3 CARDS ĐẶC TRƯNG (GIỐNG HỆT ẢNH MẪU CỦA SKILL)</span>
+          </div>
+          <h2 class="section-title">3 năng lực đài chỉ huy VTS hay dùng nhất</h2>
+          <p class="section-subtitle">
+            Cấu trúc chuẩn gồm: Switcher tương tác (Card 1), Bảng soi lỗi/cảnh báo trực tiếp (Card 2), và Khung máy điện thoại di động (Card 3).
+          </p>
+        </div>
+
+        <div class="feature-cards-grid">
+          <!-- CARD 1: Điều phối luồng (Phỏng theo "Làm như một designer") -->
+          <div class="feature-card">
+            <div>
+              <div class="card-header-row">
+                <h3 class="card-title">Điều phối luồng như hoa tiêu</h3>
+              </div>
+              <p class="card-desc">
+                Cung cấp sẵn các kịch bản hải trình phân luồng nước lớn, triều rút và mùa bão để hoa tiêu chọn ngay tại chỗ.
+              </p>
+            </div>
+
+            <div class="card-preview-box">
+              <div class="segmented-pill-row">
+                <span class="segmented-label">Kịch bản:</span>
+                <button type="button" class="seg-btn active" onclick="switchScenario(this, 'A')">A</button>
+                <button type="button" class="seg-btn" onclick="switchScenario(this, 'B')">B</button>
+                <button type="button" class="seg-btn" onclick="switchScenario(this, 'Bão')">Mùa bão</button>
+                <span class="color-dot-indicator" title="Màu nhận diện luồng"></span>
+              </div>
+              <div class="wireframe-visual-mini" id="scenarioPreview">
+                <div class="mock-bar accent w-70"></div>
+                <div class="mock-bar w-40"></div>
+                <span style="font-family: var(--font-mono); font-size: 11px; color: var(--primary);">
+                  Luồng 1: Vũng Tàu - Cát Lái (Ưu tiên SOG &gt; 12 kn)
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD 2: Soi lỗi & Nguy cơ CPA (Phỏng theo "Soi lỗi UI đang có") -->
+          <div class="feature-card">
+            <div>
+              <div class="card-header-row">
+                <h3 class="card-title">Soi xung đột & va chạm</h3>
+              </div>
+              <p class="card-desc">
+                Quét radar liên tục từ 375m đến 10 hải lý rồi xuất bảng cảnh báo sớm. Sĩ quan chỉ cần bấm lệnh xử lý.
+              </p>
+            </div>
+
+            <div class="card-preview-box">
+              <table class="audit-table-mini">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>CẢNH BÁO LUỒNG</th>
+                    <th>MỨC</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="font-family: var(--font-mono);">1</td>
+                    <td>CPA &lt; 0.2 NM: Ever Given</td>
+                    <td>
+                      <span class="level-pill danger">
+                        <span class="pulse-dot"></span> Khẩn
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-family: var(--font-mono);">2</td>
+                    <td>Quá tốc độ eo luồng Thị Vải</td>
+                    <td>
+                      <span class="level-pill warning">
+                        <span class="pulse-dot"></span> Cảnh báo
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-family: var(--font-mono);">3</td>
+                    <td>Trễ đón hoa tiêu Phao số 0</td>
+                    <td>
+                      <span class="level-pill warning">
+                        <span class="pulse-dot"></span> Chờ
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- CARD 3: App điện thoại Hoa tiêu (Phỏng theo "App điện thoại [BETA]") -->
+          <div class="feature-card">
+            <div>
+              <div class="card-header-row">
+                <h3 class="card-title">App hoa tiêu cầm tay</h3>
+                <span class="card-badge-beta">BETA</span>
+              </div>
+              <p class="card-desc">
+                Bản mẫu HTML nằm gọn trong khung điện thoại iPhone, hoa tiêu lướt xem danh sách tàu và chạm xác nhận cập bến.
+              </p>
+            </div>
+
+            <!-- MOCKUP KHUNG MÁY ĐIỆN THOẠI CHUẨN SKILL -->
+            <div class="phone-frame-mockup">
+              <div class="phone-screen">
+                <div class="phone-header-row">
+                  <span>Hải trình Pilot</span>
+                  <span style="font-size: 10px;">📶 98%</span>
+                </div>
+                <div class="phone-item">
+                  <div>
+                    <div style="font-weight: 700; font-size: 11px;">Ever Given</div>
+                    <div style="color: var(--muted); font-size: 9px; font-family: var(--font-mono);">Cầu B1 · 14 Knots</div>
+                  </div>
+                  <div class="phone-btn-action">+</div>
+                </div>
+                <div class="phone-item">
+                  <div>
+                    <div style="font-weight: 700; font-size: 11px;">One Modern</div>
+                    <div style="color: var(--muted); font-size: 9px; font-family: var(--font-mono);">Phao 0 · Neo luồng</div>
+                  </div>
+                  <div class="phone-btn-action">✓</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================== -->
+      <!-- SECTION 2: METRIC KPI CARDS KÈM LIVE TELEMETRY SPARKLINE   -->
+      <!-- ========================================================== -->
+      <section class="component-showcase-section">
+        <div class="section-lead">
+          <div class="kicker-wrap">
+            <span class="kicker-num">01.2</span>
+            <span class="kicker-sep">/</span>
+            <span class="kicker-text">COMPONENT 4: THẺ SỐ LIỆU KPI TỰ NHIÊN</span>
+          </div>
+          <h2 class="section-title">Thẻ số liệu Radar & Đo lường Hàng hải</h2>
+          <p class="section-subtitle">
+            Dùng <code>font-variant-numeric: tabular-nums</code> cho con số lớn, viền tinh tế và badge đo lường xu hướng.
+          </p>
+        </div>
+
+        <div class="metric-grid-4">
+          <div class="metric-kpi-card">
+            <div class="kpi-title">
+              <span>TÀU ĐANG HÀNH TRÌNH</span>
+              <span>🚢</span>
+            </div>
+            <div class="kpi-val">24</div>
+            <div class="kpi-trend trend-up">
+              <span>↑ 8.3%</span>
+              <span style="color: var(--muted); font-weight: 400;">so với ca trước</span>
+            </div>
+          </div>
+
+          <div class="metric-kpi-card">
+            <div class="kpi-title">
+              <span>ĐỘ TRỄ AIS TELEMETRY</span>
+              <span>📡</span>
+            </div>
+            <div class="kpi-val">&lt; 2.8s</div>
+            <div class="kpi-trend trend-up">
+              <span>✓ Tối ưu</span>
+              <span style="color: var(--muted); font-weight: 400;">Băng thông VDL-1</span>
+            </div>
+          </div>
+
+          <div class="metric-kpi-card">
+            <div class="kpi-title">
+              <span>CẢNH BÁO VA CHẠM CPA</span>
+              <span>⚠️</span>
+            </div>
+            <div class="kpi-val" style="color: var(--danger);">02</div>
+            <div class="kpi-trend trend-alert">
+              <span>● Khẩn cấp</span>
+              <span style="color: var(--muted); font-weight: 400;">Tại luồng Soài Rạp</span>
+            </div>
+          </div>
+
+          <div class="metric-kpi-card">
+            <div class="kpi-title">
+              <span>TỐC ĐỘ GIÓ & DÒNG CHẢY</span>
+              <span>🌊</span>
+            </div>
+            <div class="kpi-val">18.5 <span style="font-size: 1rem; font-weight: 500;">kn</span></div>
+            <div class="kpi-trend">
+              <span style="color: var(--primary); font-family: var(--font-mono);">142.5° SE</span>
+              <span style="color: var(--muted); font-weight: 400;">Thủy triều lên</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================== -->
+      <!-- SECTION 3: INTERACTIVE TIMELINE / STEPPER HẢI TRÌNH        -->
+      <!-- ========================================================== -->
+      <section class="component-showcase-section">
+        <div class="section-lead">
+          <div class="kicker-wrap">
+            <span class="kicker-num">01.3</span>
+            <span class="kicker-sep">/</span>
+            <span class="kicker-text">COMPONENT 5: BỘ TIẾN TRÌNH HẢI TRÌNH (STEPPER)</span>
+          </div>
+          <h2 class="section-title">Theo dõi tiến trình tàu cập cảng theo từng mốc</h2>
+          <p class="section-subtitle">
+            Phân vai 3 trạng thái: Đã hoàn tất (Completed), Đang diễn ra (Active) và Chờ tới lượt (Pending).
+          </p>
+        </div>
+
+        <div class="timeline-track-wrap">
+          <div class="timeline-step completed">
+            <div class="step-circle">✓</div>
+            <div class="step-name">Phao số 0 Vũng Tàu</div>
+            <div class="step-meta">03:45 UTC · Đã đón hoa tiêu</div>
+          </div>
+
+          <div class="timeline-step completed">
+            <div class="step-circle">✓</div>
+            <div class="step-name">Luồng Gành Rái</div>
+            <div class="step-meta">04:20 UTC · Tốc độ 13.8 kn</div>
+          </div>
+
+          <div class="timeline-step active">
+            <div class="step-circle">3</div>
+            <div class="step-name">Eo luồng Sài Gòn</div>
+            <div class="step-meta" style="color: var(--primary); font-weight: 600;">Đang hành trình · 8.2 kn</div>
+          </div>
+
+          <div class="timeline-step">
+            <div class="step-circle">4</div>
+            <div class="step-name">Cầu cảng Cát Lái B5</div>
+            <div class="step-meta">Dự kiến ETA 06:15 UTC</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================== -->
+      <!-- SECTION 4: SLIDE-OVER INSPECTOR PANEL                      -->
+      <!-- ========================================================== -->
+      <section class="component-showcase-section">
+        <div class="section-lead">
+          <div class="kicker-wrap">
+            <span class="kicker-num">01.4</span>
+            <span class="kicker-sep">/</span>
+            <span class="kicker-text">COMPONENT 6: BẢNG TRƯỢT SOI THÔNG SỐ TÀU (INSPECTOR DRAWER)</span>
+          </div>
+          <h2 class="section-title">Bảng soi chi tiết mục tiêu AIS khi nhấp chọn</h2>
+          <p class="section-subtitle">
+            Tích hợp radar mini, telemetry thời gian thực và các nút gọi khẩn cấp VHF kênh 16.
+          </p>
+        </div>
+
+        <div class="inspector-card-preview">
+          <!-- Cột Radar Mini -->
+          <div class="inspector-radar-view">
+            <div class="radar-sweep"></div>
+            <div class="radar-blip" style="top: 45%; left: 52%;"></div>
+            <span style="position: absolute; bottom: 8px; left: 12px; font-family: var(--font-mono); font-size: 10px; color: #38bdf8;">
+              RANGE: 6.0 NM · HEADING: 142°
+            </span>
+          </div>
+
+          <!-- Cột thông tin chi tiết -->
+          <div class="inspector-data-col">
+            <div>
+              <div class="vessel-badge-row">
+                <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10b981;"></span>
+                <span class="vessel-name">EVER GIVEN (20.000 TEU)</span>
+                <span class="toolbar-badge">CONTAINER</span>
+              </div>
+              <div class="vessel-mmsi">MMSI: 353136000 · CALLSIGN: H3RC · IMO: 9811000</div>
+            </div>
+
+            <div class="param-grid">
+              <div class="param-box">
+                <div class="param-label">Tốc độ (SOG)</div>
+                <div class="param-val">14.6 Knots</div>
+              </div>
+              <div class="param-box">
+                <div class="param-label">Mớn nước (Draught)</div>
+                <div class="param-val">15.2 m</div>
+              </div>
+              <div class="param-box">
+                <div class="param-label">Khoảng cách CPA</div>
+                <div class="param-val" style="color: var(--danger);">0.28 NM (Khẩn)</div>
+              </div>
+              <div class="param-box">
+                <div class="param-label">Thời gian TCPA</div>
+                <div class="param-val" style="color: var(--warning);">4 phút 18 giây</div>
+              </div>
+            </div>
+
+            <div class="inspector-actions-row">
+              <button type="button" class="btn-tool primary" style="flex: 1;" onclick="alert('Đã phát tín hiệu VHF Kênh 16 tới tàu EVER GIVEN!')">
+                <span>📻 Gọi VHF Kênh 16</span>
+              </button>
+              <button type="button" class="btn-tool" style="flex: 1;" onclick="alert('Đã gửi hải đồ hiệu chỉnh luồng tới tàu!')">
+                <span>🧭 Gửi Luồng An Toàn</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CALLOUT BOX -->
+      <div class="action-callout-box">
+        <div>
+          <h3 class="callout-title">Bạn muốn đưa các Component nào vào giao diện chính?</h3>
+          <p class="callout-desc">
+            Tất cả các component trên đều tuân thủ 100% token của <strong>Phương án B (Clean Maritime)</strong>, font <code>Inter</code> và <code>JetBrains Mono</code>.
+          </p>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+          <button type="button" class="btn-tool primary" onclick="alert('Đã lưu đề xuất! Bạn có thể yêu cầu trên chat để áp dụng ngay vào src/features/landing-intro/ hoặc dashboard.')">
+            Duyệt áp dụng bộ Component này
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      function toggleTheme() {
+        const html = document.documentElement;
+        const current = html.getAttribute('data-theme');
+        const next = current === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', next);
+
+        const icon = document.getElementById('themeIcon');
+        const label = document.getElementById('themeLabel');
+        if (next === 'dark') {
+          icon.textContent = '☀️';
+          label.textContent = 'Giao diện Sáng';
+        } else {
+          icon.textContent = '🌙';
+          label.textContent = 'Giao diện Tối';
+        }
+      }
+
+      function switchScenario(btn, scenario) {
+        document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const preview = document.getElementById('scenarioPreview');
+        if (scenario === 'A') {
+          preview.innerHTML = `
+            <div class="mock-bar accent w-70"></div>
+            <div class="mock-bar w-40"></div>
+            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--primary);">
+              Kịch bản A: Nước lớn Vũng Tàu - Cát Lái (Ưu tiên SOG &gt; 12 kn)
+            </span>
+          `;
+        } else if (scenario === 'B') {
+          preview.innerHTML = `
+            <div class="mock-bar accent w-40"></div>
+            <div class="mock-bar w-70"></div>
+            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--primary);">
+              Kịch bản B: Nước ròng Soài Rạp (Hạn chế mớn nước &lt; 11m)
+            </span>
+          `;
+        } else {
+          preview.innerHTML = `
+            <div class="mock-bar accent w-70" style="background: var(--danger);"></div>
+            <div class="mock-bar w-70"></div>
+            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--danger);">
+              Kịch bản Mùa bão: Cấm xuất bến Phao 0, lai dắt vào Vịnh Gành Rái
+            </span>
+          `;
+        }
+      }
+    </script>
+  </body>
+</html>
+

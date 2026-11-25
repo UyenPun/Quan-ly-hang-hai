@@ -1,0 +1,2473 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wireframe Nền Liên Kết Hải Trình · SeaPulse Maritime VTS</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+
+        /* Palette: Phương án B - Clean Maritime Enterprise */
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --primary-fg: #ffffff;
+        --primary-light: #eff6ff;
+
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --surface-subtle: #f1f5f9;
+        --foreground: #0f172a;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --border-strong: #cbd5e1;
+
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 16px;
+        --radius-full: 9999px;
+
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+        --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.06);
+        --shadow-floating: 0 10px 30px -4px rgba(15, 23, 42, 0.12), 0 4px 6px -2px rgba(15, 23, 42, 0.04);
+        --shadow-glow: 0 0 25px rgba(37, 99, 235, 0.35);
+      }
+
+      [data-theme="dark"] {
+        --primary: #3b82f6;
+        --primary-hover: #60a5fa;
+        --primary-fg: #ffffff;
+        --primary-light: rgba(59, 130, 246, 0.15);
+
+        --bg: #090e17;
+        --surface: #111827;
+        --surface-subtle: #1e293b;
+        --foreground: #f8fafc;
+        --muted: #94a3b8;
+        --border: #1f2937;
+        --border-strong: #374151;
+
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.35);
+        --shadow-floating: 0 14px 34px -4px rgba(0, 0, 0, 0.5), 0 6px 12px -2px rgba(0, 0, 0, 0.4);
+        --shadow-glow: 0 0 28px rgba(59, 130, 246, 0.45);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: var(--font-sans);
+        background-color: var(--bg);
+        color: var(--foreground);
+        line-height: 1.6;
+        overflow-x: hidden;
+        transition: background-color 0.3s ease, color 0.3s ease;
+        position: relative;
+      }
+
+      /* ========================================================
+         0. NỀN HẢI LƯU LIÊN KẾT LIỀN MẠCH (CONNECTED OCEAN CANVAS)
+         ======================================================== */
+      body.connected-flow {
+        background: 
+          radial-gradient(circle at 12% 16%, color-mix(in srgb, var(--primary) 12%, transparent) 0%, transparent 45%),
+          radial-gradient(circle at 88% 30%, rgba(6, 182, 212, 0.15) 0%, transparent 50%),
+          radial-gradient(circle at 20% 55%, color-mix(in srgb, var(--primary) 14%, transparent) 0%, transparent 45%),
+          radial-gradient(circle at 82% 75%, rgba(13, 148, 136, 0.14) 0%, transparent 50%),
+          radial-gradient(circle at 50% 92%, color-mix(in srgb, var(--primary) 15%, transparent) 0%, transparent 55%),
+          linear-gradient(180deg, var(--bg) 0%, color-mix(in srgb, var(--primary) 3%, var(--bg)) 50%, var(--bg) 100%);
+        background-attachment: fixed;
+      }
+
+      /* Quầng sáng đại dương loang giữa các khối (Ambient Coastal Glow Blobs) */
+      .ambient-blobs-layer {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        overflow: hidden;
+        display: none;
+      }
+
+      body.connected-flow .ambient-blobs-layer {
+        display: block;
+      }
+
+      .ocean-blob {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(80px);
+        opacity: 0.55;
+        animation: pulse-blob 8s infinite alternate ease-in-out;
+      }
+
+      .blob-top-right {
+        width: 500px;
+        height: 500px;
+        background: rgba(14, 165, 233, 0.2);
+        top: 8%;
+        right: -100px;
+      }
+
+      .blob-mid-left {
+        width: 600px;
+        height: 600px;
+        background: color-mix(in srgb, var(--primary) 22%, transparent);
+        top: 38%;
+        left: -150px;
+        animation-delay: -3s;
+      }
+
+      .blob-bottom-right {
+        width: 550px;
+        height: 550px;
+        background: rgba(6, 182, 212, 0.22);
+        top: 70%;
+        right: -120px;
+        animation-delay: -5s;
+      }
+
+      @keyframes pulse-blob {
+        0% { transform: scale(0.9) translate(0, 0); }
+        100% { transform: scale(1.1) translate(20px, 30px); }
+      }
+
+      /* Bong bóng ngọc trai biển lơ lửng kết nối không gian (Floating Pearls) */
+      .floating-pearl {
+        position: absolute;
+        border-radius: 50%;
+        background: radial-gradient(circle at 30% 30%, #ffffff 0%, color-mix(in srgb, var(--primary) 45%, transparent) 100%);
+        box-shadow: 0 4px 15px rgba(37, 99, 235, 0.25);
+        pointer-events: none;
+        animation: float-pearl 5s infinite ease-in-out;
+      }
+
+      @keyframes float-pearl {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-15px); }
+      }
+
+      /* ========================================================
+         1. TOP TOOLBAR SWITCHER
+         ======================================================== */
+      .top-control-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 60px;
+        background: color-mix(in srgb, var(--surface) 88%, transparent);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-bottom: 1px solid var(--border);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 1.5rem;
+      }
+
+      .brand-badge-group {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .brand-badge-group .logo-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: var(--radius-md);
+        background: var(--primary);
+        color: var(--primary-fg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        font-weight: 700;
+      }
+
+      .brand-title {
+        font-weight: 700;
+        font-size: 0.9375rem;
+        color: var(--foreground);
+      }
+
+      .brand-tag {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        background: var(--primary-light);
+        color: var(--primary);
+        padding: 2px 8px;
+        border-radius: var(--radius-full);
+        font-weight: 700;
+        border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
+      }
+
+      /* Switcher 3 Phương Án */
+      .switcher-segmented-pill {
+        display: flex;
+        align-items: center;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-full);
+        padding: 3px;
+        gap: 2px;
+      }
+
+      .switcher-opt-btn {
+        border: none;
+        background: transparent;
+        padding: 6px 14px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--muted);
+        border-radius: var(--radius-full);
+        cursor: pointer;
+        transition: all 0.18s ease;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .switcher-opt-btn:hover {
+        color: var(--foreground);
+      }
+
+      .switcher-opt-btn.active {
+        background: var(--surface);
+        color: var(--primary);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .switcher-opt-btn .opt-badge {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        padding: 1px 6px;
+        border-radius: 9999px;
+        background: color-mix(in srgb, var(--foreground) 8%, transparent);
+      }
+
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+      }
+
+      /* Nút Toggle Bật / Tắt Nền Liên Kết Hải Lưu */
+      .btn-flow-toggle {
+        padding: 6px 14px;
+        border-radius: var(--radius-full);
+        border: 1px solid var(--primary);
+        background: var(--primary-light);
+        color: var(--primary);
+        font-size: 0.8125rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+      }
+
+      .btn-flow-toggle.active {
+        background: var(--primary);
+        color: #ffffff;
+        box-shadow: 0 0 14px rgba(37, 99, 235, 0.4);
+      }
+
+      .btn-util {
+        padding: 6px 12px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--foreground);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.15s ease;
+      }
+
+      .btn-util:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+
+      /* ========================================================
+         2. HERO SECTION VỚI NÚT "KHÁM PHÁ HẢI TRÌNH" (NHƯ LADIPAGE)
+         ======================================================== */
+      .hero-section {
+        position: relative;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 7rem 1.5rem 6.5rem;
+        background: radial-gradient(circle at 50% 25%, color-mix(in srgb, var(--primary) 12%, transparent) 0%, transparent 70%);
+        overflow: hidden;
+        z-index: 1;
+      }
+
+      .kicker-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin-bottom: 1.25rem;
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        font-weight: 700;
+        letter-spacing: 0.075em;
+        text-transform: uppercase;
+        color: var(--primary);
+        background: var(--primary-light);
+        padding: 4px 14px;
+        border-radius: var(--radius-full);
+        border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
+      }
+
+      .hero-kicker-clean {
+        font-family: var(--font-sans);
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 1.25rem;
+      }
+
+      .hero-headline {
+        font-family: var(--font-sans);
+        font-size: clamp(2.35rem, 4.5vw, 3.75rem);
+        font-weight: 600;
+        line-height: 1.08;
+        letter-spacing: -0.025em;
+        color: var(--foreground);
+        max-width: 28ch;
+        text-wrap: balance;
+        margin: 0 auto 1.5rem;
+      }
+
+      .hero-desc {
+        font-family: var(--font-sans);
+        font-size: clamp(1rem, 1.2vw, 1.125rem);
+        line-height: 1.75;
+        color: var(--muted);
+        max-width: 60ch;
+        margin: 0 auto 2.25rem;
+        text-wrap: pretty;
+      }
+
+      /* Hiệu ứng phân tán chữ Scatter tự động kích hoạt khi load trang (Radar Particle Scatter On Load) */
+      .scatter-text-wrapper {
+        display: inline-block;
+        cursor: inherit;
+        user-select: text;
+        -webkit-user-select: text;
+        position: relative;
+      }
+
+      .scatter-word {
+        display: inline-block;
+        white-space: nowrap;
+      }
+
+      .scatter-space {
+        display: inline;
+      }
+
+      .scatter-char {
+        display: inline-block;
+        transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+        opacity: 1;
+        color: inherit;
+        text-shadow: none;
+        filter: none;
+        transform-origin: center center;
+        transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+                    opacity 0.65s ease,
+                    color 0.65s ease,
+                    text-shadow 0.65s ease,
+                    filter 0.65s ease;
+        transition-delay: calc(var(--base-delay, 0ms) + var(--delay, 0ms));
+        will-change: transform, opacity;
+      }
+
+      .scatter-char.is-scattered {
+        transform: translate3d(var(--sx), var(--sy), 0) rotate(var(--sr)) scale(var(--ss));
+        opacity: 0.75;
+        color: var(--primary, #0ea5e9);
+        text-shadow: 0 0 14px rgba(14, 165, 233, 0.8), 0 0 28px rgba(14, 165, 233, 0.4);
+        filter: blur(1.5px);
+        transition: none !important;
+      }
+
+      .scatter-text-wrapper.is-settled .scatter-char {
+        transition: none !important;
+        will-change: auto !important;
+        transform: none !important;
+        color: inherit !important;
+        text-shadow: none !important;
+        filter: none !important;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .scatter-char {
+          transition: none !important;
+          transform: none !important;
+          opacity: 1 !important;
+          color: inherit !important;
+          text-shadow: none !important;
+          filter: none !important;
+        }
+      }
+
+      /* Hiệu ứng chuột Magnetic Dot Trail theo màu hàng hải */
+      .maritime-trail-container {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 9999;
+        overflow: hidden;
+      }
+
+      .maritime-trail-dot {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        pointer-events: none;
+        will-change: transform;
+        transform-origin: center center;
+        /* Màu hàng hải radar: Cyan đại dương sắc nét, tải GPU siêu nhẹ */
+        background-color: #0ea5e9;
+        box-shadow: 0 0 8px rgba(14, 165, 233, 0.7);
+      }
+
+      .maritime-trail-dot:nth-child(-n+4) {
+        background-color: #38bdf8;
+        box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .maritime-trail-container {
+          display: none !important;
+        }
+      }
+
+      .cmd-pill-hero {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        height: 44px;
+        padding: 0 1rem;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+        background: color-mix(in srgb, var(--surface) 85%, transparent);
+        backdrop-filter: blur(8px);
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        color: var(--foreground);
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .cmd-pill-hero:hover {
+        border-color: var(--primary);
+        background: var(--surface);
+      }
+
+      .hero-cta-group {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 3.5rem;
+      }
+
+      .btn-primary-hero {
+        padding: 12px 24px;
+        background: var(--primary);
+        color: var(--primary-fg);
+        font-weight: 600;
+        font-size: 0.9375rem;
+        border-radius: var(--radius-md);
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+        transition: all 0.2s ease;
+      }
+
+      .btn-primary-hero:hover {
+        background: var(--primary-hover);
+        transform: translateY(-1px);
+      }
+
+      .btn-secondary-hero {
+        padding: 12px 20px;
+        background: var(--surface);
+        color: var(--foreground);
+        font-weight: 600;
+        font-size: 0.9375rem;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-strong);
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .btn-secondary-hero:hover {
+        background: var(--surface-subtle);
+      }
+
+      /* Nút cuộn khám phá hành trình */
+      .scroll-journey-trigger {
+        position: absolute;
+        bottom: 2.5rem;
+        left: 50%;
+        transform: translateX(-50%);
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--surface);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-full);
+        padding: 8px 22px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--foreground);
+        cursor: pointer;
+        box-shadow: var(--shadow-sm);
+        transition: all 0.2s ease;
+        animation: subtle-float 2.5s infinite ease-in-out;
+        z-index: 5;
+      }
+
+      .scroll-journey-trigger:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        box-shadow: var(--shadow-md);
+        transform: translateX(-50%) translateY(-2px);
+      }
+
+      .mouse-scroll-icon {
+        width: 14px;
+        height: 22px;
+        border: 2px solid currentColor;
+        border-radius: 9999px;
+        position: relative;
+      }
+
+      .mouse-scroll-icon::after {
+        content: '';
+        position: absolute;
+        top: 4px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 2px;
+        height: 5px;
+        background: currentColor;
+        border-radius: 2px;
+        animation: wheel-nudge 1.5s infinite;
+      }
+
+      @keyframes wheel-nudge {
+        0% { opacity: 1; transform: translate(-50%, 0); }
+        100% { opacity: 0; transform: translate(-50%, 6px); }
+      }
+
+      @keyframes subtle-float {
+        0%, 100% { transform: translateX(-50%) translateY(0); }
+        50% { transform: translateX(-50%) translateY(-4px); }
+      }
+
+      /* Dải sóng chuyển tiếp mềm giữa Hero và Section 1 */
+      .ocean-wave-transition {
+        position: relative;
+        width: 100%;
+        height: 80px;
+        margin-top: -40px;
+        z-index: 2;
+        pointer-events: none;
+        overflow: visible;
+        display: none;
+      }
+
+      .transition-ambient-bloom-wireframe {
+        position: absolute;
+        top: -40px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80%;
+        max-width: 900px;
+        height: 120px;
+        background: radial-gradient(ellipse at center, rgba(6, 182, 212, 0.2) 0%, rgba(37, 99, 235, 0.08) 50%, transparent 75%);
+        filter: blur(40px);
+        pointer-events: none;
+      }
+
+      body.connected-flow .ocean-wave-transition {
+        display: block;
+      }
+
+      .ocean-wave-transition svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      /* ========================================================
+         3. BODY CONTAINER VỚI MAIN CONTENT & SECTION MỤC TIÊU
+         ======================================================== */
+      .main-layout {
+        position: relative;
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 4rem 1.5rem 6rem;
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        gap: 3.5rem;
+        z-index: 2;
+      }
+
+      .content-column {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 6rem;
+      }
+
+      /* TRỤC HẢI TRÌNH DỌC XUYÊN SUỐT (Nautical Fairway Spine) */
+      .content-column::before {
+        content: '';
+        position: absolute;
+        top: 40px;
+        bottom: 120px;
+        left: -28px;
+        width: 2px;
+        background: repeating-linear-gradient(
+          to bottom,
+          color-mix(in srgb, var(--primary) 70%, transparent),
+          color-mix(in srgb, var(--primary) 70%, transparent) 8px,
+          transparent 8px,
+          transparent 16px
+        );
+        box-shadow: 0 0 10px color-mix(in srgb, var(--primary) 40%, transparent);
+        border-radius: 9999px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        z-index: 1;
+      }
+
+      body.connected-flow .content-column::before {
+        opacity: 1;
+      }
+
+      /* Khối Section mẫu chuẩn */
+      .journey-section {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 3rem 2.5rem;
+        box-shadow: var(--shadow-sm);
+        scroll-margin-top: 90px;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+      }
+
+      /* Khi bật Nền Liên Kết Hải Lưu */
+      body.connected-flow .journey-section {
+        background: color-mix(in srgb, var(--surface) 80%, transparent);
+        backdrop-filter: blur(20px) saturate(180%);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        border: 1px solid color-mix(in srgb, var(--border-strong) 65%, transparent);
+        box-shadow: 0 10px 30px -4px rgba(15, 23, 42, 0.08), 0 4px 6px -2px rgba(15, 23, 42, 0.03);
+        overflow: visible;
+      }
+
+      /* Dây nhánh nối từ trục hải trình vào từng Section */
+      .section-connector-wire {
+        position: absolute;
+        top: 44px;
+        left: -28px;
+        width: 28px;
+        height: 2px;
+        background: var(--primary);
+        box-shadow: 0 0 6px var(--primary);
+        display: none;
+      }
+
+      body.connected-flow .section-connector-wire {
+        display: block;
+      }
+
+      /* Cọc tiêu phao phát sáng tại giao điểm */
+      .buoy-junction-beacon {
+        position: absolute;
+        top: 38px;
+        left: -35px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--surface);
+        border: 2px solid var(--primary);
+        box-shadow: 0 0 10px var(--primary);
+        z-index: 3;
+        display: none;
+        align-items: center;
+        justify-content: center;
+      }
+
+      body.connected-flow .buoy-junction-beacon {
+        display: flex;
+      }
+
+      .buoy-junction-beacon::after {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--primary);
+      }
+
+      .journey-section.is-active-section {
+        border-color: color-mix(in srgb, var(--primary) 60%, var(--border));
+        box-shadow: 0 12px 34px -4px rgba(37, 99, 235, 0.16), 0 4px 8px -2px rgba(15, 23, 42, 0.04);
+      }
+
+      .section-badge-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.25rem;
+      }
+
+      .section-kicker {
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        font-weight: 700;
+        color: var(--primary);
+        letter-spacing: 0.075em;
+      }
+
+      .section-status-tag {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: var(--radius-full);
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+        color: var(--muted);
+      }
+
+      .section-heading {
+        font-size: 1.875rem;
+        font-weight: 800;
+        line-height: 1.25;
+        letter-spacing: -0.025em;
+        margin-bottom: 1rem;
+        color: var(--foreground);
+      }
+
+      /* Đường kẻ dẫn hướng dọc từ Tiêu đề xuống các Card (Giống ảnh mẫu LadiPage son môi) */
+      .vertical-flow-connector {
+        width: 2px;
+        height: 32px;
+        background: repeating-linear-gradient(
+          to bottom,
+          var(--primary),
+          var(--primary) 4px,
+          transparent 4px,
+          transparent 8px
+        );
+        margin: 1rem 0 1.5rem 1rem;
+        display: none;
+      }
+
+      body.connected-flow .vertical-flow-connector {
+        display: block;
+      }
+
+      .section-paragraph {
+        font-size: 0.9375rem;
+        line-height: 1.65;
+        color: var(--muted);
+        margin-bottom: 2rem;
+        max-width: 720px;
+      }
+
+      /* Khối 3 Card tính năng bên trong Section (Tương đương 3 card son môi) */
+      .tri-cards-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.25rem;
+        position: relative;
+      }
+
+      .mini-feature-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        transition: all 0.2s ease;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        position: relative;
+      }
+
+      body.connected-flow .mini-feature-card {
+        background: color-mix(in srgb, var(--surface) 90%, transparent);
+        border-color: color-mix(in srgb, var(--border) 80%, transparent);
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      }
+
+      .mini-feature-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-md);
+        border-color: var(--primary);
+      }
+
+      .card-pin-num {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--primary);
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--primary-light);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
+      }
+
+      .card-item-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--foreground);
+      }
+
+      .card-item-desc {
+        font-size: 0.8125rem;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      /* Mockup data container */
+      .mock-feature-box {
+        background: var(--surface-subtle);
+        border: 1px dashed var(--border-strong);
+        border-radius: var(--radius-md);
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+      }
+
+      .mock-data-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.75rem 1rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-size: 0.875rem;
+      }
+
+      .mock-data-row strong {
+        font-family: var(--font-mono);
+        color: var(--primary);
+      }
+
+      /* ========================================================
+         4. PHƯƠNG ÁN 1: SCANDINAVIAN MINIMALIST RAIL (LADIPAGE)
+         ======================================================== */
+      .nav-container-sticky {
+        position: sticky;
+        top: 90px;
+        align-self: start;
+        height: fit-content;
+        z-index: 10;
+      }
+
+      .rail-opt-1 {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        padding: 0.5rem 0;
+      }
+
+      .rail-opt-1 .rail-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.55rem 0.65rem;
+        text-decoration: none;
+        color: var(--muted);
+        border-radius: var(--radius-sm);
+        transition: all 0.2s ease;
+        position: relative;
+        cursor: pointer;
+      }
+
+      .rail-opt-1 .rail-num {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        width: 22px;
+        transition: color 0.2s ease;
+      }
+
+      .rail-opt-1 .rail-dash {
+        width: 14px;
+        height: 2px;
+        background: var(--border-strong);
+        border-radius: 2px;
+        transition: all 0.2s ease;
+      }
+
+      .rail-opt-1 .rail-label {
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: var(--muted);
+        transition: all 0.2s ease;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .rail-opt-1 .rail-item:hover {
+        background: var(--surface);
+        color: var(--foreground);
+      }
+
+      .rail-opt-1 .rail-item:hover .rail-dash {
+        width: 20px;
+        background: var(--primary);
+      }
+
+      .rail-opt-1 .rail-item.active {
+        color: var(--primary);
+        font-weight: 700;
+      }
+
+      .rail-opt-1 .rail-item.active .rail-num {
+        color: var(--primary);
+        font-weight: 800;
+      }
+
+      .rail-opt-1 .rail-item.active .rail-dash {
+        width: 26px;
+        height: 2.5px;
+        background: var(--primary);
+        box-shadow: 0 0 8px rgba(37, 99, 235, 0.4);
+      }
+
+      .rail-opt-1 .rail-item.active .rail-label {
+        color: var(--foreground);
+        font-weight: 700;
+        transform: translateX(2px);
+      }
+
+      /* ========================================================
+         5. PHƯƠNG ÁN 2: NAUTICAL WAYPOINT STEPPER (PHAO LUỒNG)
+         ======================================================== */
+      .rail-opt-2 {
+        position: relative;
+        padding-left: 26px;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+      }
+
+      .rail-opt-2 .nautical-track-line {
+        position: absolute;
+        top: 14px;
+        bottom: 24px;
+        left: 8px;
+        width: 2px;
+        background: repeating-linear-gradient(
+          to bottom,
+          color-mix(in srgb, var(--primary) 65%, transparent),
+          color-mix(in srgb, var(--primary) 65%, transparent) 6px,
+          transparent 6px,
+          transparent 12px
+        );
+      }
+
+      .rail-opt-2 .waypoint-node {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        text-decoration: none;
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: var(--radius-sm);
+        transition: all 0.2s ease;
+      }
+
+      .rail-opt-2 .buoy-dot {
+        position: absolute;
+        left: -26px;
+        top: 6px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--surface);
+        border: 2px solid var(--border-strong);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.25s ease;
+        z-index: 2;
+      }
+
+      .rail-opt-2 .buoy-sonar-ring {
+        position: absolute;
+        inset: -6px;
+        border-radius: 50%;
+        border: 2px solid var(--primary);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .rail-opt-2 .waypoint-node.active .buoy-sonar-ring,
+      .rail-opt-2 .waypoint-node.just-clicked .buoy-sonar-ring {
+        animation: sonar-radar-ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+      }
+
+      @keyframes sonar-radar-ping {
+        0% { transform: scale(0.6); opacity: 0.9; }
+        75% { transform: scale(2.5); opacity: 0; }
+        100% { transform: scale(2.7); opacity: 0; }
+      }
+
+      .rail-opt-2 .buoy-dot-inner {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--muted);
+        transition: all 0.2s ease;
+      }
+
+      /* Nút Chuyển Chặng Tiếp Theo ở chân mỗi section */
+      .next-waypoint-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 18px;
+        border-radius: var(--radius-full);
+        background: var(--primary-light);
+        border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+        color: var(--primary);
+        font-size: 0.8125rem;
+        font-weight: 700;
+        cursor: pointer;
+        margin-top: 1.5rem;
+        transition: all 0.2s ease;
+      }
+
+      .next-waypoint-btn:hover {
+        background: var(--primary);
+        color: #ffffff;
+        transform: translateX(4px);
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+      }
+
+      @keyframes section-target-pulse {
+        0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.45); }
+        50% { box-shadow: 0 0 0 14px rgba(37, 99, 235, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+      }
+
+      .journey-section.target-pulsing {
+        animation: section-target-pulse 1.2s ease-out;
+      }
+
+      .rail-opt-2 .waypoint-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .rail-opt-2 .waypoint-code {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        font-weight: 700;
+        color: var(--muted);
+      }
+
+      .rail-opt-2 .waypoint-telemetry {
+        font-family: var(--font-mono);
+        font-size: 0.625rem;
+        background: var(--surface-subtle);
+        padding: 1px 6px;
+        border-radius: 4px;
+        color: var(--muted);
+      }
+
+      .rail-opt-2 .waypoint-title {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--muted);
+        margin-top: 2px;
+        transition: color 0.2s ease;
+      }
+
+      .rail-opt-2 .waypoint-node.active .buoy-dot {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 20%, transparent);
+        transform: scale(1.15);
+      }
+
+      .rail-opt-2 .waypoint-node.active .buoy-dot-inner {
+        background: var(--primary);
+      }
+
+      .rail-opt-2 .waypoint-node.active .waypoint-code {
+        color: var(--primary);
+        font-weight: 800;
+      }
+
+      .rail-opt-2 .waypoint-node.active .waypoint-telemetry {
+        background: var(--primary-light);
+        color: var(--primary);
+        font-weight: 700;
+      }
+
+      .rail-opt-2 .waypoint-node.active .waypoint-title {
+        color: var(--foreground);
+        font-weight: 700;
+      }
+
+      .rail-opt-2 .waypoint-node.passed .buoy-dot {
+        border-color: #10b981;
+      }
+      .rail-opt-2 .waypoint-node.passed .buoy-dot-inner {
+        background: #10b981;
+      }
+
+      /* ========================================================
+         6. PHƯƠNG ÁN 3: GLASSMORPHIC CAPSULE DOCK
+         ======================================================== */
+      .rail-opt-3 {
+        background: color-mix(in srgb, var(--surface) 85%, transparent);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-floating);
+        padding: 0.75rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+
+      .dock-header-mini {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.25rem 0.5rem 0.6rem;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 0.25rem;
+      }
+
+      .dock-header-title {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--muted);
+        letter-spacing: 0.05em;
+      }
+
+      .dock-progress-tag {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        font-weight: 700;
+        color: var(--primary);
+      }
+
+      .rail-opt-3 .dock-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.6rem 0.75rem;
+        border-radius: var(--radius-md);
+        text-decoration: none;
+        color: var(--muted);
+        cursor: pointer;
+        transition: all 0.18s ease;
+      }
+
+      .rail-opt-3 .dock-icon-box {
+        width: 28px;
+        height: 28px;
+        border-radius: var(--radius-sm);
+        background: var(--surface-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.875rem;
+        flex-shrink: 0;
+      }
+
+      .rail-opt-3 .dock-text-wrap {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .rail-opt-3 .dock-title {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .rail-opt-3 .dock-sub {
+        font-size: 0.6875rem;
+        color: var(--muted);
+        opacity: 0.8;
+      }
+
+      .rail-opt-3 .dock-item:hover {
+        background: var(--surface-subtle);
+        color: var(--foreground);
+      }
+
+      .rail-opt-3 .dock-item.active {
+        background: var(--primary-light);
+        color: var(--primary);
+      }
+
+      .rail-opt-3 .dock-item.active .dock-icon-box {
+        background: var(--primary);
+        color: #ffffff;
+      }
+
+      .rail-opt-3 .dock-item.active .dock-title {
+        color: var(--primary);
+        font-weight: 700;
+      }
+
+      /* ========================================================
+         7. SO SÁNH: GIẢI PHÁP NỀN LIÊN KẾT VS NỀN HỘP TÁCH RỜI
+         ======================================================== */
+      .comparison-section {
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        padding: 4rem 1.5rem 6rem;
+        margin-top: 5rem;
+        position: relative;
+        z-index: 2;
+      }
+
+      .comparison-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .comparison-title {
+        font-size: 1.75rem;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        margin-bottom: 0.5rem;
+        color: var(--foreground);
+      }
+
+      .comparison-desc {
+        color: var(--muted);
+        font-size: 0.9375rem;
+        margin-bottom: 2.5rem;
+      }
+
+      .options-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+      }
+
+      .option-review-card {
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 1.75rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        position: relative;
+      }
+
+      .option-review-card.featured {
+        border-color: var(--primary);
+        background: color-mix(in srgb, var(--primary) 4%, var(--surface));
+      }
+
+      .card-badge-top {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        font-weight: 700;
+        background: var(--primary-light);
+        color: var(--primary);
+        padding: 2px 8px;
+        border-radius: var(--radius-full);
+        width: fit-content;
+      }
+
+      .card-name {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: var(--foreground);
+      }
+
+      .feature-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        font-size: 0.8125rem;
+        color: var(--muted);
+      }
+
+      .feature-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+      }
+
+      .feature-list li::before {
+        content: "✓";
+        color: var(--primary);
+        font-weight: 800;
+      }
+
+      /* Toast Notification */
+      .toast-feedback {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        background: var(--foreground);
+        color: var(--bg);
+        padding: 0.75rem 1.25rem;
+        border-radius: var(--radius-md);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        box-shadow: var(--shadow-floating);
+        z-index: 2000;
+        opacity: 0;
+        transform: translateY(12px);
+        transition: all 0.25s ease;
+        pointer-events: none;
+      }
+
+      .toast-feedback.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (max-width: 900px) {
+        .main-layout {
+          grid-template-columns: 1fr;
+          gap: 2rem;
+        }
+
+        .nav-container-sticky {
+          position: fixed;
+          bottom: 1.5rem;
+          top: auto;
+          left: 1.5rem;
+          right: 1.5rem;
+          z-index: 999;
+          background: var(--surface);
+          border: 1px solid var(--border-strong);
+          border-radius: var(--radius-full);
+          padding: 0.5rem 1rem;
+          box-shadow: var(--shadow-floating);
+        }
+
+        .rail-opt-1 {
+          flex-direction: row;
+          justify-content: space-around;
+        }
+
+        .rail-opt-1 .rail-label {
+          display: none;
+        }
+
+        .tri-cards-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .options-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body class="connected-flow">
+    <!-- Hiệu ứng chuột Magnetic Dot Trail theo màu hàng hải -->
+    <div id="maritime-trail-container" class="maritime-trail-container" aria-hidden="true"></div>
+
+    <!-- LỚP QUẦNG SÁNG ĐẠI DƯƠNG LOANG (CONNECTED OCEAN BLOBS) -->
+    <div class="ambient-blobs-layer">
+      <div class="ocean-blob blob-top-right"></div>
+      <div class="ocean-blob blob-mid-left"></div>
+      <div class="ocean-blob blob-bottom-right"></div>
+      <!-- Bong bóng ngọc trai biển lơ lửng -->
+      <div class="floating-pearl" style="width: 22px; height: 22px; top: 18%; left: 8%;"></div>
+      <div class="floating-pearl" style="width: 38px; height: 38px; top: 32%; right: 6%; animation-delay: -2s;"></div>
+      <div class="floating-pearl" style="width: 18px; height: 18px; top: 62%; left: 5%; animation-delay: -3.5s;"></div>
+      <div class="floating-pearl" style="width: 28px; height: 28px; top: 82%; right: 9%; animation-delay: -1.2s;"></div>
+    </div>
+
+    <!-- ========================================================
+         1. TOP TOOLBAR SWITCHER
+         ======================================================== -->
+    <header class="top-control-bar" role="banner">
+      <div class="brand-badge-group">
+        <div class="logo-icon">⚓</div>
+        <span class="brand-title">SeaPulse VTS Wireframe</span>
+        <span class="brand-tag">NỀN HẢI LƯU LIÊN KẾT</span>
+      </div>
+
+      <!-- Segmented Switcher Chọn 3 Phương Án Mục Lục -->
+      <div class="switcher-segmented-pill" role="tablist">
+        <button
+          type="button"
+          class="switcher-opt-btn"
+          data-plan="opt1"
+          onclick="switchPlan('opt1')"
+        >
+          <span>Phương án 1</span>
+          <span class="opt-badge">Minimal LadiPage</span>
+        </button>
+
+        <button
+          type="button"
+          class="switcher-opt-btn active"
+          data-plan="opt2"
+          onclick="switchPlan('opt2')"
+        >
+          <span>Phương án 2</span>
+          <span class="opt-badge">Nautical Waypoint ⭐</span>
+        </button>
+
+        <button
+          type="button"
+          class="switcher-opt-btn"
+          data-plan="opt3"
+          onclick="switchPlan('opt3')"
+        >
+          <span>Phương án 3</span>
+          <span class="opt-badge">Glass Capsule Dock</span>
+        </button>
+      </div>
+
+      <!-- Nút Điều Khiển Tiện Ích: Bật/Tắt Nền Liên Kết & Theme -->
+      <div class="top-actions">
+        <!-- NÚT SO SÁNH NỀN LIÊN KẾT VS NỀN TÁCH RỜI -->
+        <button
+          type="button"
+          id="btn-flow-toggle"
+          class="btn-flow-toggle active"
+          onclick="toggleFlowMode()"
+          title="Bấm để so sánh giữa Nền liên kết liền mạch và Nền hộp tách rời"
+        >
+          <span id="flow-icon">🌊</span>
+          <span id="flow-text">Nền Liên Kết: BẬT</span>
+        </button>
+
+        <button type="button" class="btn-util" onclick="toggleAutoScroll()">
+          <span id="auto-scroll-icon">▶</span>
+          <span id="auto-scroll-text">Chạy thử cuộn</span>
+        </button>
+
+        <button type="button" class="btn-util" onclick="toggleTheme()">
+          <span id="theme-icon">🌙</span>
+          <span id="theme-label">Giao diện Tối</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ========================================================
+         2. HERO SECTION VỚI NÚT "KHÁM PHÁ HẢI TRÌNH" (NHƯ LADIPAGE)
+         ======================================================== -->
+    <section class="hero-section" id="hero">
+      <p class="hero-kicker-clean">
+        SEAPULSE VTS · HỆ THỐNG GIÁM SÁT LUỒNG HÀNG HẢI QUỐC GIA
+      </p>
+
+      <h1 class="hero-headline">
+        Từ tín hiệu AIS đến toàn cảnh,<br />
+        luồng hàng hải an toàn &amp; thông suốt
+      </h1>
+
+      <p class="hero-desc">
+        Hệ thống giám sát và điều phối luồng tàu biển thời gian thực, số hóa hải đồ ECDIS và cảnh báo sớm đâm va CPA/TCPA cho toàn vùng nước cảng biển.
+      </p>
+
+      <!-- Nút viên nang ở chân Hero: Bấm vào cuộn xuống như ảnh mẫu người dùng cung cấp -->
+      <button
+        type="button"
+        class="scroll-journey-trigger"
+        onclick="handleRailClick(null, 'section-1')"
+        title="Bấm để kích chuyển hải trình tới Chặng WP-01"
+      >
+        <div class="mouse-scroll-icon"></div>
+        <span>Khám phá hành trình kiểm soát luồng hàng hải (WP-01)</span>
+        <span style="font-size: 0.8rem; color: var(--primary);">↓</span>
+      </button>
+    </section>
+
+    <!-- Dải sóng chuyển tiếp mềm giữa Hero và Body Content (Xóa bỏ đường cắt ngang thẳng) -->
+    <div class="ocean-wave-transition">
+      <div class="transition-ambient-bloom-wireframe"></div>
+      <svg viewBox="0 0 1440 90" fill="none" preserveAspectRatio="none">
+        <path
+          d="M0,35 C240,75 480,10 720,40 C960,70 1200,20 1440,45 L1440,90 L0,90 Z"
+          fill="color-mix(in srgb, var(--primary) 12%, var(--bg))"
+          opacity="0.75"
+        />
+        <path
+          d="M0,48 C320,15 640,65 960,30 C1200,60 1360,40 1440,55"
+          stroke="rgba(255, 255, 255, 0.7)"
+          stroke-width="2"
+          fill="none"
+        />
+        <path
+          d="M0,50 C320,15 640,65 960,30 C1200,60 1360,40 1440,55 L1440,90 L0,90 Z"
+          fill="var(--bg)"
+        />
+      </svg>
+    </div>
+
+    <!-- ========================================================
+         3. BODY SHELL: THANH BÊN TRÁI STICKY + NỘI DUNG CHÍNH
+         ======================================================== -->
+    <main class="main-layout" id="main-content">
+      
+      <!-- CỘT TRÁI: KHUNG STICKY CHO 3 PHƯƠNG ÁN MỤC LỤC -->
+      <aside class="nav-container-sticky" aria-label="Mục lục hải trình">
+
+        <!-- ====================================================
+             PHƯƠNG ÁN 1: SCANDINAVIAN MINIMALIST RAIL (LADIPAGE)
+             ==================================================== -->
+        <nav id="rail-opt1" class="rail-opt-1" style="display: none;">
+          <a class="rail-item active" href="#section-1" data-target="section-1" onclick="handleRailClick(event, 'section-1')">
+            <span class="rail-num">01</span>
+            <span class="rail-dash"></span>
+            <span class="rail-label">Tổng quan luồng AIS</span>
+          </a>
+
+          <a class="rail-item" href="#section-2" data-target="section-2" onclick="handleRailClick(event, 'section-2')">
+            <span class="rail-num">02</span>
+            <span class="rail-dash"></span>
+            <span class="rail-label">Năng lực quỹ đạo Orbit</span>
+          </a>
+
+          <a class="rail-item" href="#section-3" data-target="section-3" onclick="handleRailClick(event, 'section-3')">
+            <span class="rail-num">03</span>
+            <span class="rail-dash"></span>
+            <span class="rail-label">Công cụ đài VTS</span>
+          </a>
+
+          <a class="rail-item" href="#section-4" data-target="section-4" onclick="handleRailClick(event, 'section-4')">
+            <span class="rail-num">04</span>
+            <span class="rail-dash"></span>
+            <span class="rail-label">Chuẩn quốc tế IHO/IEC</span>
+          </a>
+
+          <a class="rail-item" href="#section-5" data-target="section-5" onclick="handleRailClick(event, 'section-5')">
+            <span class="rail-num">05</span>
+            <span class="rail-dash"></span>
+            <span class="rail-label">Cầu bến &amp; Luồng lạch</span>
+          </a>
+
+          <a class="rail-item" href="#section-6" data-target="section-6" onclick="handleRailClick(event, 'section-6')">
+            <span class="rail-num">06</span>
+            <span class="rail-dash"></span>
+            <span class="rail-label">Khởi động ca trực VTS</span>
+          </a>
+        </nav>
+
+        <!-- ====================================================
+             PHƯƠNG ÁN 2: NAUTICAL WAYPOINT STEPPER (PHAO LUỒNG - MẶC ĐỊNH)
+             ==================================================== -->
+        <nav id="rail-opt2" class="rail-opt-2" style="display: flex;">
+          <div class="nautical-track-line"></div>
+
+          <a class="waypoint-node active" href="#section-1" data-target="section-1" onclick="handleRailClick(event, 'section-1')">
+            <div class="buoy-dot">
+              <div class="buoy-sonar-ring"></div>
+              <div class="buoy-dot-inner"></div>
+            </div>
+            <div class="waypoint-header">
+              <span class="waypoint-code">WP-01</span>
+              <span class="waypoint-telemetry">0.0 NM</span>
+            </div>
+            <span class="waypoint-title">Tổng quan luồng AIS</span>
+          </a>
+
+          <a class="waypoint-node" href="#section-2" data-target="section-2" onclick="handleRailClick(event, 'section-2')">
+            <div class="buoy-dot">
+              <div class="buoy-sonar-ring"></div>
+              <div class="buoy-dot-inner"></div>
+            </div>
+            <div class="waypoint-header">
+              <span class="waypoint-code">WP-02</span>
+              <span class="waypoint-telemetry">2.4 NM</span>
+            </div>
+            <span class="waypoint-title">Năng lực quỹ đạo Orbit</span>
+          </a>
+
+          <a class="waypoint-node" href="#section-3" data-target="section-3" onclick="handleRailClick(event, 'section-3')">
+            <div class="buoy-dot">
+              <div class="buoy-sonar-ring"></div>
+              <div class="buoy-dot-inner"></div>
+            </div>
+            <div class="waypoint-header">
+              <span class="waypoint-code">WP-03</span>
+              <span class="waypoint-telemetry">5.1 NM</span>
+            </div>
+            <span class="waypoint-title">Công cụ đài VTS</span>
+          </a>
+
+          <a class="waypoint-node" href="#section-4" data-target="section-4" onclick="handleRailClick(event, 'section-4')">
+            <div class="buoy-dot">
+              <div class="buoy-sonar-ring"></div>
+              <div class="buoy-dot-inner"></div>
+            </div>
+            <div class="waypoint-header">
+              <span class="waypoint-code">WP-04</span>
+              <span class="waypoint-telemetry">8.7 NM</span>
+            </div>
+            <span class="waypoint-title">Chuẩn quốc tế IHO/IEC</span>
+          </a>
+
+          <a class="waypoint-node" href="#section-5" data-target="section-5" onclick="handleRailClick(event, 'section-5')">
+            <div class="buoy-dot">
+              <div class="buoy-sonar-ring"></div>
+              <div class="buoy-dot-inner"></div>
+            </div>
+            <div class="waypoint-header">
+              <span class="waypoint-code">WP-05</span>
+              <span class="waypoint-telemetry">12.0 NM</span>
+            </div>
+            <span class="waypoint-title">Cầu bến &amp; Luồng lạch</span>
+          </a>
+
+          <a class="waypoint-node" href="#section-6" data-target="section-6" onclick="handleRailClick(event, 'section-6')">
+            <div class="buoy-dot">
+              <div class="buoy-sonar-ring"></div>
+              <div class="buoy-dot-inner"></div>
+            </div>
+            <div class="waypoint-header">
+              <span class="waypoint-code">WP-06</span>
+              <span class="waypoint-telemetry">Cập cảng</span>
+            </div>
+            <span class="waypoint-title">Khởi động ca trực VTS</span>
+          </a>
+        </nav>
+
+        <!-- ====================================================
+             PHƯƠNG ÁN 3: GLASSMORPHIC CAPSULE DOCK
+             ==================================================== -->
+        <nav id="rail-opt3" class="rail-opt-3" style="display: none;">
+          <div class="dock-header-mini">
+            <span class="dock-header-title">HẢI TRÌNH VTS</span>
+            <span class="dock-progress-tag" id="dock-progress">1 / 6</span>
+          </div>
+
+          <a class="dock-item active" href="#section-1" data-target="section-1" onclick="handleRailClick(event, 'section-1')">
+            <div class="dock-icon-box">🛰️</div>
+            <div class="dock-text-wrap">
+              <span class="dock-title">Tổng quan AIS</span>
+              <span class="dock-sub">Thu sóng thời gian thực</span>
+            </div>
+          </a>
+
+          <a class="dock-item" href="#section-2" data-target="section-2" onclick="handleRailClick(event, 'section-2')">
+            <div class="dock-icon-box">🪐</div>
+            <div class="dock-text-wrap">
+              <span class="dock-title">Quỹ đạo Orbit</span>
+              <span class="dock-sub">4 phân hệ tích hợp</span>
+            </div>
+          </a>
+
+          <a class="dock-item" href="#section-3" data-target="section-3" onclick="handleRailClick(event, 'section-3')">
+            <div class="dock-icon-box">⚡</div>
+            <div class="dock-text-wrap">
+              <span class="dock-title">Công cụ VTS</span>
+              <span class="dock-sub">Soi CPA &amp; Phân luồng</span>
+            </div>
+          </a>
+
+          <a class="dock-item" href="#section-4" data-target="section-4" onclick="handleRailClick(event, 'section-4')">
+            <div class="dock-icon-box">📜</div>
+            <div class="dock-text-wrap">
+              <span class="dock-title">Chuẩn IHO/IEC</span>
+              <span class="dock-sub">S-57 / S-63 / IALA</span>
+            </div>
+          </a>
+
+          <a class="dock-item" href="#section-5" data-target="section-5" onclick="handleRailClick(event, 'section-5')">
+            <div class="dock-icon-box">🚢</div>
+            <div class="dock-text-wrap">
+              <span class="dock-title">Cầu bến &amp; Luồng</span>
+              <span class="dock-sub">Cái Mép - Cát Lái</span>
+            </div>
+          </a>
+
+          <a class="dock-item" href="#section-6" data-target="section-6" onclick="handleRailClick(event, 'section-6')">
+            <div class="dock-icon-box">⚓</div>
+            <div class="dock-text-wrap">
+              <span class="dock-title">Bắt đầu ca trực</span>
+              <span class="dock-sub">Kết nối đài chỉ huy</span>
+            </div>
+          </a>
+        </nav>
+
+      </aside>
+
+      <!-- CỘT PHẢI: NỘI DUNG 6 PHÂN ĐOẠN HẢI TRÌNH -->
+      <div class="content-column">
+
+        <!-- SECTION 1 -->
+        <section id="section-1" class="journey-section is-active-section">
+          <!-- Giao điểm cọc phao & dây nhánh kết nối -->
+          <div class="buoy-junction-beacon"></div>
+          <div class="section-connector-wire"></div>
+
+          <div class="section-badge-row">
+            <span class="section-kicker">01 / TỔNG QUAN LUỒNG AIS</span>
+            <span class="section-status-tag">ĐỘ TRỄ &lt; 3S</span>
+          </div>
+
+          <h2 class="section-heading">Bao phủ 100% luồng hàng hải từ Phao số 0</h2>
+          
+          <!-- Đường kẻ dẫn hướng dọc nối xuống nội dung giống ảnh son môi -->
+          <div class="vertical-flow-connector"></div>
+
+          <p class="section-paragraph">
+            Trạm radar bờ biển phối hợp cùng hệ thống thu phát AIS giải mã tức thời tọa độ GPS, tốc độ hành trình (SOG), hướng đi (COG) và mớn nước của toàn bộ phương tiện cập vịnh Gành Rái và luồng Soài Rạp.
+          </p>
+
+          <!-- 3 THẺ TÍNH NĂNG NỔI TRÊN NỀN LOANG HẢI LƯU (TƯƠNG ĐƯƠNG 3 MÀU SON) -->
+          <div class="tri-cards-grid">
+            <div class="mini-feature-card">
+              <div class="card-pin-num">01</div>
+              <h3 class="card-item-title">Phao Số 0 Đón Tàu</h3>
+              <p class="card-item-desc">
+                Điểm neo hoa tiêu 10°19'N 107°02'E, tiếp nhận dữ liệu 14 tàu container cỡ lớn chờ lệnh cập cảng.
+              </p>
+            </div>
+
+            <div class="mini-feature-card">
+              <div class="card-pin-num">02</div>
+              <h3 class="card-item-title">Luồng Soài Rạp</h3>
+              <p class="card-item-desc">
+                Cảnh báo mớn nước an toàn -12.5m, kiểm soát tốc độ qua eo hẹp và luồng triều rút thời gian thực.
+              </p>
+            </div>
+
+            <div class="mini-feature-card">
+              <div class="card-pin-num">03</div>
+              <h3 class="card-item-title">Vịnh Gành Rái</h3>
+              <p class="card-item-desc">
+                Khu neo đậu an toàn mùa giông bão, tự động phân luồng tránh va chạm với mật độ tàu cao.
+              </p>
+            </div>
+          </div>
+
+          <!-- Nút kích chuyển chặng theo Phương án 2 -->
+          <button type="button" class="next-waypoint-btn" onclick="handleRailClick(event, 'section-2')">
+            <span>Tiếp tục hải trình tới WP-02 (Năng lực Orbit · 2.4 NM)</span>
+            <span>→</span>
+          </button>
+        </section>
+
+        <!-- SECTION 2 -->
+        <section id="section-2" class="journey-section">
+          <div class="buoy-junction-beacon"></div>
+          <div class="section-connector-wire"></div>
+
+          <div class="section-badge-row">
+            <span class="section-kicker">02 / NĂNG LỰC QUỸ ĐẠO ORBIT</span>
+            <span class="section-status-tag">4 PHÂN HỆ TÍCH HỢP</span>
+          </div>
+
+          <h2 class="section-heading">Một nền tảng, nhiều năng lực làm việc như một khối</h2>
+          
+          <div class="vertical-flow-connector"></div>
+
+          <p class="section-paragraph">
+            Dữ liệu AIS thời gian thực, hải đồ số ENC, radar bờ và hoa tiêu cập bến ăn khớp hoàn hảo với nhau. Các phân hệ kết nối chung một quy trình và đồng bộ từng giây, loại bỏ hoàn toàn điểm mù trên luồng hàng hải hẹp.
+          </p>
+
+          <div class="mock-feature-box">
+            <div class="mock-data-row">
+              <span>Phần mềm web VTS</span>
+              <strong>Giao diện hải đồ số ECDIS &amp; Telemetry</strong>
+            </div>
+            <div class="mock-data-row">
+              <span>Thu phát AIS 161.975 MHz</span>
+              <strong>Bám mục tiêu radar bờ 60FPS</strong>
+            </div>
+            <div class="mock-data-row">
+              <span>Điều phối &amp; Phân luồng</span>
+              <strong>Thuật toán dự báo va chạm CPA/TCPA</strong>
+            </div>
+          </div>
+
+          <!-- Nút kích chuyển chặng theo Phương án 2 -->
+          <button type="button" class="next-waypoint-btn" onclick="handleRailClick(event, 'section-3')">
+            <span>Tiếp tục hải trình tới WP-03 (Công cụ đài VTS · 5.1 NM)</span>
+            <span>→</span>
+          </button>
+        </section>
+
+        <!-- SECTION 3 -->
+        <section id="section-3" class="journey-section">
+          <div class="buoy-junction-beacon"></div>
+          <div class="section-connector-wire"></div>
+
+          <div class="section-badge-row">
+            <span class="section-kicker">03 / CÔNG CỤ ĐÀI VTS</span>
+            <span class="section-status-tag">ƯU TIÊN AN TOÀN</span>
+          </div>
+
+          <h2 class="section-heading">3 việc đài chỉ huy VTS hay dùng nhất</h2>
+
+          <div class="vertical-flow-connector"></div>
+
+          <p class="section-paragraph">
+            Điều phối kịch bản triều rút / nước lớn, soi sớm nguy cơ đâm va CPA/TCPA trong bán kính 10 hải lý và cấp lệnh dẫn tàu tức thì cho xuồng hoa tiêu qua ứng dụng buồng lái di động.
+          </p>
+
+          <div class="tri-cards-grid">
+            <div class="mini-feature-card">
+              <div class="card-pin-num">A</div>
+              <h3 class="card-item-title">Phân Luồng Nước Lớn</h3>
+              <p class="card-item-desc">
+                Kịch bản ưu tiên tàu tốc độ SOG &gt; 12 knots di chuyển thẳng từ Vũng Tàu về Cát Lái.
+              </p>
+            </div>
+
+            <div class="mini-feature-card">
+              <div class="card-pin-num">B</div>
+              <h3 class="card-item-title">Soi Nguy Cơ Đâm Va</h3>
+              <p class="card-item-desc">
+                Cảnh báo CPA &lt; 0.2 NM lúc 14:32:05 giữa Ever Given và tàu lai dắt, tự động phát VHF 16.
+              </p>
+            </div>
+
+            <div class="mini-feature-card">
+              <div class="card-pin-num">C</div>
+              <h3 class="card-item-title">App Hoa Tiêu Di Động</h3>
+              <p class="card-item-desc">
+                Khung di động HTML hỗ trợ hoa tiêu trên xuồng lai dắt theo dõi hải đồ và tiếp nhận lệnh tức thì.
+              </p>
+            </div>
+          </div>
+
+          <!-- Nút kích chuyển chặng theo Phương án 2 -->
+          <button type="button" class="next-waypoint-btn" onclick="handleRailClick(event, 'section-4')">
+            <span>Tiếp tục hải trình tới WP-04 (Chuẩn IHO/IEC · 8.7 NM)</span>
+            <span>→</span>
+          </button>
+        </section>
+
+        <!-- SECTION 4 -->
+        <section id="section-4" class="journey-section">
+          <div class="buoy-junction-beacon"></div>
+          <div class="section-connector-wire"></div>
+
+          <div class="section-badge-row">
+            <span class="section-kicker">04 / CHUẨN QUỐC TẾ IHO &amp; IEC</span>
+            <span class="section-status-tag">IHO S-57 / S-63</span>
+          </div>
+
+          <h2 class="section-heading">Tuân thủ toàn diện các quy chuẩn quốc tế</h2>
+
+          <div class="vertical-flow-connector"></div>
+
+          <p class="section-paragraph">
+            Được thiết kế bám sát các tiêu chuẩn khắt khe nhất của Tổ chức Thủy đạc Quốc tế (IHO) và Hiệp hội Hải đăng Quốc tế (IALA) cho hệ thống VTS bờ biển và hải đồ ECDIS hiện đại.
+          </p>
+
+          <div class="mock-feature-box">
+            <div class="mock-data-row">
+              <span>Chuẩn Hải đồ số ENC</span>
+              <strong>IHO S-57 Edition 3.1 &amp; S-63 Security</strong>
+            </div>
+            <div class="mock-data-row">
+              <span>Ký hiệu biểu tượng ECDIS</span>
+              <strong>IEC 62288 / IEC 61174 Chuẩn Màn Hình Radar</strong>
+            </div>
+            <div class="mock-data-row">
+              <span>Hướng dẫn vận hành trạm VTS bờ</span>
+              <strong>IALA Guideline V-128 Official</strong>
+            </div>
+          </div>
+
+          <!-- Nút kích chuyển chặng theo Phương án 2 -->
+          <button type="button" class="next-waypoint-btn" onclick="handleRailClick(event, 'section-5')">
+            <span>Tiếp tục hải trình tới WP-05 (Cầu bến &amp; Luồng · 12.0 NM)</span>
+            <span>→</span>
+          </button>
+        </section>
+
+        <!-- SECTION 5 -->
+        <section id="section-5" class="journey-section">
+          <div class="buoy-junction-beacon"></div>
+          <div class="section-connector-wire"></div>
+
+          <div class="section-badge-row">
+            <span class="section-kicker">05 / CẦU BẾN &amp; LUỒNG LẠCH</span>
+            <span class="section-status-tag">CẬP CẢNG 24/7</span>
+          </div>
+
+          <h2 class="section-heading">Kiểm soát cầu bến Cái Mép &amp; Cát Lái</h2>
+
+          <div class="vertical-flow-connector"></div>
+
+          <p class="section-paragraph">
+            Bố trí tàu lai dắt, xếp lịch cập rời bến và cập nhật mớn nước luồng nạo vét thời gian thực, đảm bảo tàu tải trọng trên 100.000 DWT cập cảng an toàn tuyệt đối.
+          </p>
+
+          <div class="mock-feature-box">
+            <div class="mock-data-row">
+              <span>Cầu bến Cái Mép Gemalink</span>
+              <strong>2 Tàu Container Đang Xếp Dỡ · Sẵn Sàng 100%</strong>
+            </div>
+            <div class="mock-data-row">
+              <span>Khu neo chờ bão Vịnh Gành Rái</span>
+              <strong>8 Vị Trí Trống Sẵn Sàng Tiếp Nhận Tàu Neo</strong>
+            </div>
+          </div>
+
+          <!-- Nút kích chuyển chặng theo Phương án 2 -->
+          <button type="button" class="next-waypoint-btn" onclick="handleRailClick(event, 'section-6')">
+            <span>Tiếp tục hải trình tới WP-06 (Khởi động ca trực · Cập cảng)</span>
+            <span>→</span>
+          </button>
+        </section>
+
+        <!-- SECTION 6 -->
+        <section id="section-6" class="journey-section">
+          <div class="buoy-junction-beacon"></div>
+          <div class="section-connector-wire"></div>
+
+          <div class="section-badge-row">
+            <span class="section-kicker">06 / KHỞI ĐỘNG CA TRỰC VTS</span>
+            <span class="section-status-tag">SẴN SÀNG TRIỂN KHAI</span>
+          </div>
+
+          <h2 class="section-heading">Trải nghiệm buồng điều hành VTS Live ngay hôm nay</h2>
+
+          <div class="vertical-flow-connector"></div>
+
+          <p class="section-paragraph">
+            Khám phá luồng hàng hải thời gian thực, bảng kiểm soát đội tàu và hệ thống radar AIS chuẩn quốc tế ngay trên trình duyệt web của bạn.
+          </p>
+
+          <div class="mock-feature-box" style="text-align: center; gap: 1.25rem;">
+            <p style="color: var(--foreground); font-weight: 600;">Bạn đã hoàn thành chuyến khảo sát hải trình số hóa.</p>
+            <button type="button" class="btn-primary-hero" style="margin: 0 auto;" onclick="scrollToSection('hero')">
+              <span>↑ Quay về đầu trang Hero</span>
+            </button>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- ========================================================
+         4. FOOTER SO SÁNH: GIẢI THÍCH NỀN LIÊN KẾT VS NỀN TÁCH RỜI
+         ======================================================== -->
+    <footer class="comparison-section" id="review-zone">
+      <div class="comparison-inner">
+        <h2 class="comparison-title">Giải Pháp: Kết Nối Nền Liền Mạch (Continuous Storytelling)</h2>
+        <p class="comparison-desc">
+          Phân tích nguyên nhân vì sao landing page bị cảm giác "phần nào ra phần đó" và cách giải quyết triệt để theo đúng tinh thần bức ảnh mẫu màu hồng mà bạn chia sẻ.
+        </p>
+
+        <div class="options-grid">
+          <!-- CARD 1 -->
+          <div class="option-review-card">
+            <span class="card-badge-top">VẤN ĐỀ TRƯỚC ĐÂY</span>
+            <h3 class="card-name">Nền Bị Tách Rời Từng Khối</h3>
+            <p style="font-size: 0.875rem; color: var(--muted);">
+              Mỗi section là một hình chữ nhật viền cứng (`border: 1px solid #e2e8f0`), nền trắng phẳng cắt ngang đột ngột. Giữa Section 1 và Section 2 không có bất kỳ yếu tố thị giác nào bắc cầu qua lại.
+            </p>
+            <ul class="feature-list" style="color: #ef4444;">
+              <li style="color: #ef4444;">Các phần tử bị "giam" trong từng hộp kín tách biệt.</li>
+              <li style="color: #ef4444;">Mắt người xem bị đứt đoạn cảm xúc khi cuộn trang.</li>
+              <li style="color: #ef4444;">Thiếu chiều sâu đại dương và tính dẫn chuyện.</li>
+            </ul>
+          </div>
+
+          <!-- CARD 2 -->
+          <div class="option-review-card featured">
+            <span class="card-badge-top">GIẢI PHÁP TỪ ẢNH MẪU ⭐</span>
+            <h3 class="card-name">Nền Hải Lưu Loang Chuyển Tiếp</h3>
+            <p style="font-size: 0.875rem; color: var(--muted);">
+              Áp dụng chính xác phong cách từ ảnh son môi: Quầng màu loang (ambient glow blobs), dải sóng lượn chuyển tiếp (wave transition) và các hạt ngọc trai biển trôi nổi lơ lửng.
+            </p>
+            <ul class="feature-list">
+              <li>Nền đại dương loang mềm từ Hero xuyên suốt xuống chân trang.</li>
+              <li>Dải sóng SVG mềm che phủ ranh giới, không còn đường kẻ thô.</li>
+              <li>Thẻ card mờ (Sea Glass) để lộ luồng sáng phía sau xuyên qua.</li>
+            </ul>
+          </div>
+
+          <!-- CARD 3 -->
+          <div class="option-review-card">
+            <span class="card-badge-top">TRỤC KẾT NỐI HẢI TRÌNH</span>
+            <h3 class="card-name">Đường Dẫn Hướng Xuyên Suốt</h3>
+            <p style="font-size: 0.875rem; color: var(--muted);">
+              Giống như đường kẻ chỉ thị từ tiêu đề thả xuống 3 thẻ card trong ảnh mẫu, ta có trục hải trình (Nautical Spine) đứt nét phát sáng chạy dọc bên trái và rẽ nhánh vào từng section.
+            </p>
+            <ul class="feature-list">
+              <li>Cọc phao beacon cắm trực tiếp vào từng chặng hành trình.</li>
+              <li>Đường dẫn hướng dọc (vertical flow) kéo mắt người đọc tự nhiên.</li>
+              <li>Tạo thành một câu chuyện hải trình duy nhất liền mạch 100%.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Toast thông báo feedback -->
+    <div id="toast" class="toast-feedback"></div>
+
+    <!-- ========================================================
+         JAVASCRIPT: TƯƠNG TÁC CHUYỂN PHƯƠNG ÁN, NỀN & SCROLLSPY
+         ======================================================== -->
+    <script>
+      let currentPlan = 'opt2';
+      let isFlowMode = true;
+      let autoScrollInterval = null;
+      let isDark = false;
+
+      // Web Audio: Âm thanh Sonar Ping Hải Trình (mô phỏng quét rada đài VTS)
+      let audioCtx = null;
+      function playSonarPing() {
+        try {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContext) return;
+          if (!audioCtx) audioCtx = new AudioContext();
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          osc.type = 'sine';
+          // Bắt đầu từ 920Hz quét nhanh về 460Hz trong 0.3s
+          osc.frequency.setValueAtTime(920, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(460, audioCtx.currentTime + 0.3);
+
+          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.3);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.31);
+        } catch (e) {
+          // Audio autoplay policy
+        }
+      }
+
+      // Thông tin chi tiết của từng chặng hải trình (Phương án 2)
+      const waypointsMeta = {
+        'section-1': { code: 'WP-01', name: 'Tổng quan AIS', dist: '0.0 NM · Phao số 0 Vũng Tàu' },
+        'section-2': { code: 'WP-02', name: 'Năng lực Orbit', dist: '2.4 NM · Luồng Soài Rạp' },
+        'section-3': { code: 'WP-03', name: 'Công cụ đài VTS', dist: '5.1 NM · Ngã 3 Đồng Tranh' },
+        'section-4': { code: 'WP-04', name: 'Chuẩn IHO/IEC', dist: '8.7 NM · Luồng Hàng Hải Quốc Tế' },
+        'section-5': { code: 'WP-05', name: 'Cầu bến & Luồng', dist: '12.0 NM · Cái Mép / Cát Lái' },
+        'section-6': { code: 'WP-06', name: 'Khởi động ca trực', dist: 'Cập cảng an toàn' }
+      };
+
+      // 1. Chuyển đổi qua lại giữa 3 Phương án Mục Lục
+      function switchPlan(planId) {
+        currentPlan = planId;
+
+        document.querySelectorAll('.switcher-opt-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.plan === planId);
+        });
+
+        document.getElementById('rail-opt1').style.display = (planId === 'opt1') ? 'flex' : 'none';
+        document.getElementById('rail-opt2').style.display = (planId === 'opt2') ? 'flex' : 'none';
+        document.getElementById('rail-opt3').style.display = (planId === 'opt3') ? 'flex' : 'none';
+
+        showToast(`Đã chuyển sang: ${getPlanTitle(planId)}`);
+        updateActiveStates();
+      }
+
+      function getPlanTitle(planId) {
+        if (planId === 'opt1') return 'Phương án 1 (Minimal LadiPage)';
+        if (planId === 'opt2') return 'Phương án 2 (Nautical Waypoint ⭐)';
+        return 'Phương án 3 (Glassmorphic Dock)';
+      }
+
+      // 2. Bật / Tắt chế độ Nền Liên Kết Hải Lưu (Connected Flow Mode)
+      function toggleFlowMode() {
+        isFlowMode = !isFlowMode;
+        const body = document.body;
+        const btn = document.getElementById('btn-flow-toggle');
+        const icon = document.getElementById('flow-icon');
+        const text = document.getElementById('flow-text');
+
+        if (isFlowMode) {
+          body.classList.add('connected-flow');
+          btn.classList.add('active');
+          icon.textContent = '🌊';
+          text.textContent = 'Nền Liên Kết: BẬT';
+          showToast('Đã BẬT Nền Hải Lưu Liên Kết (Chuẩn Storytelling ảnh mẫu)');
+        } else {
+          body.classList.remove('connected-flow');
+          btn.classList.remove('active');
+          icon.textContent = '📦';
+          text.textContent = 'Nền Hộp Tách Rời: BẬT';
+          showToast('Đã chuyển về Nền Hộp Rời Rạc (Để bạn so sánh sự khác biệt)');
+        }
+      }
+
+      // 3. Cuộn mượt tới section khi click và kích hoạt hiệu ứng radar + xung nhịp
+      function scrollToSection(sectionId) {
+        const el = document.getElementById(sectionId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth' });
+        }
+      }
+
+      function handleRailClick(e, sectionId) {
+        if (e && e.preventDefault) {
+          e.preventDefault();
+        }
+
+        // 1. Âm thanh sonar radar bíp nhẹ
+        playSonarPing();
+
+        // 2. Cuộn mượt đến section đích
+        scrollToSection(sectionId);
+
+        // 3. Hiệu ứng gợn sóng sonar trên phao chặng vừa click (Phương án 2)
+        const clickedNode = document.querySelector(`#rail-opt2 .waypoint-node[data-target="${sectionId}"]`);
+        if (clickedNode) {
+          clickedNode.classList.add('just-clicked');
+          setTimeout(() => clickedNode.classList.remove('just-clicked'), 1200);
+        }
+
+        // 4. Hiệu ứng viền phát sáng (radar target pulse) trên section đích bên phải
+        const targetSection = document.getElementById(sectionId);
+        if (targetSection) {
+          targetSection.classList.remove('target-pulsing');
+          void targetSection.offsetWidth; // kích hoạt reflow để chạy lại CSS keyframe
+          targetSection.classList.add('target-pulsing');
+          setTimeout(() => targetSection.classList.remove('target-pulsing'), 2000);
+        }
+
+        // 5. Toast thông báo chặng hải trình
+        const meta = waypointsMeta[sectionId];
+        if (meta) {
+          showToast(`⚓ Hải trình chuyển tới [${meta.code}]: ${meta.name} (${meta.dist})`);
+        } else {
+          showToast(`Đang chuyển hướng tới: ${sectionId.toUpperCase()}`);
+        }
+      }
+
+      // 4. ScrollSpy: Lắng nghe cuộn trang và kích hoạt mục tương ứng
+      const sections = ['section-1', 'section-2', 'section-3', 'section-4', 'section-5', 'section-6'];
+
+      function updateActiveStates() {
+        const scrollPosition = window.scrollY + 240;
+        let currentSectionId = sections[0];
+        let currentIndex = 0;
+
+        sections.forEach((id, idx) => {
+          const el = document.getElementById(id);
+          if (el) {
+            const top = el.offsetTop;
+            if (scrollPosition >= top) {
+              currentSectionId = id;
+              currentIndex = idx;
+            }
+          }
+        });
+
+        sections.forEach(id => {
+          const secEl = document.getElementById(id);
+          if (secEl) {
+            secEl.classList.toggle('is-active-section', id === currentSectionId);
+          }
+        });
+
+        // Cập nhật Phương án 1
+        const rail1Items = document.querySelectorAll('#rail-opt1 .rail-item');
+        rail1Items.forEach(item => {
+          item.classList.toggle('active', item.dataset.target === currentSectionId);
+        });
+
+        // Cập nhật Phương án 2 (Waypoint phao số)
+        const rail2Nodes = document.querySelectorAll('#rail-opt2 .waypoint-node');
+        rail2Nodes.forEach((node, idx) => {
+          const isActive = (node.dataset.target === currentSectionId);
+          const isPassed = (idx < currentIndex);
+          node.classList.toggle('active', isActive);
+          node.classList.toggle('passed', isPassed);
+        });
+
+        // Cập nhật Phương án 3 (Dock)
+        const rail3Items = document.querySelectorAll('#rail-opt3 .dock-item');
+        rail3Items.forEach(item => {
+          item.classList.toggle('active', item.dataset.target === currentSectionId);
+        });
+
+        const progressTag = document.getElementById('dock-progress');
+        if (progressTag) {
+          progressTag.textContent = `${currentIndex + 1} / ${sections.length}`;
+        }
+      }
+
+      window.addEventListener('scroll', updateActiveStates, { passive: true });
+
+      // 5. Bật / Tắt chế độ tự động cuộn demo
+      function toggleAutoScroll() {
+        if (autoScrollInterval) {
+          clearInterval(autoScrollInterval);
+          autoScrollInterval = null;
+          document.getElementById('auto-scroll-icon').textContent = '▶';
+          document.getElementById('auto-scroll-text').textContent = 'Chạy thử cuộn';
+          showToast('Đã dừng chế độ tự động cuộn');
+        } else {
+          let step = 0;
+          document.getElementById('auto-scroll-icon').textContent = '⏸';
+          document.getElementById('auto-scroll-text').textContent = 'Dừng cuộn';
+          showToast('Bắt đầu tự động cuộn qua các chặng hải trình...');
+
+          autoScrollInterval = setInterval(() => {
+            scrollToSection(sections[step]);
+            step = (step + 1) % sections.length;
+          }, 2400);
+        }
+      }
+
+      // 6. Đổi giao diện Sáng / Tối
+      function toggleTheme() {
+        isDark = !isDark;
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+        document.getElementById('theme-label').textContent = isDark ? 'Giao diện Sáng' : 'Giao diện Tối';
+        showToast(isDark ? 'Đã bật chế độ Tối buồng lái' : 'Đã bật chế độ Sáng Scandinavian');
+      }
+
+      // 7. Toast Notification
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toast._timeout);
+        toast._timeout = setTimeout(() => {
+          toast.classList.remove('show');
+        }, 2200);
+      }
+
+      // 8. Khởi tạo hiệu ứng tán xạ chữ khi load trang (Scatter Text Assemble On Load)
+      function initScatterText(selector, intensity = 1.0, delayBase = 0) {
+        const els = document.querySelectorAll(selector);
+        els.forEach(el => {
+          const originalText = el.textContent.trim();
+          if (!originalText) return;
+          el.classList.add('scatter-text-wrapper');
+          
+          const words = originalText.split(/\s+/);
+          el.innerHTML = '';
+          let globalIdx = 0;
+
+          words.forEach((word, wIdx) => {
+            const wordSpan = document.createElement('span');
+            wordSpan.className = 'scatter-word';
+
+            word.split('').forEach(char => {
+              const charSpan = document.createElement('span');
+              charSpan.className = 'scatter-char is-scattered';
+              charSpan.textContent = char;
+
+              const angle = (globalIdx * 137.5 * Math.PI) / 180;
+              const dist = (24 + (globalIdx % 7) * 5) * intensity;
+              const sx = Math.cos(angle) * dist;
+              const sy = Math.sin(angle) * (dist * 0.75);
+              const rot = (((globalIdx % 9) - 4) * 5) * intensity;
+              const scale = 0.85 + (globalIdx % 5) * 0.06;
+              const delay = (globalIdx % 8) * 16;
+
+              charSpan.style.setProperty('--sx', `${sx.toFixed(1)}px`);
+              charSpan.style.setProperty('--sy', `${sy.toFixed(1)}px`);
+              charSpan.style.setProperty('--sr', `${rot.toFixed(1)}deg`);
+              charSpan.style.setProperty('--ss', scale.toFixed(2));
+              charSpan.style.setProperty('--delay', `${delay}ms`);
+              charSpan.style.setProperty('--base-delay', `${delayBase}ms`);
+
+              wordSpan.appendChild(charSpan);
+              globalIdx++;
+            });
+
+            el.appendChild(wordSpan);
+            if (wIdx < words.length - 1) {
+              const spaceSpan = document.createElement('span');
+              spaceSpan.className = 'scatter-space';
+              spaceSpan.innerHTML = '&nbsp;';
+              el.appendChild(spaceSpan);
+            }
+          });
+
+          // Kích hoạt hồi tụ sau 40ms
+          requestAnimationFrame(() => {
+            setTimeout(() => {
+              el.querySelectorAll('.scatter-char').forEach(c => c.classList.remove('is-scattered'));
+            }, 40);
+          });
+
+          // Sau khi hoàn thành giải phóng transition & GPU layers
+          setTimeout(() => {
+            el.classList.add('is-settled');
+          }, 1300 + delayBase);
+        });
+      }
+
+      // 9. Khởi tạo hiệu ứng chuột Magnetic Dot Trail theo màu hàng hải (Tối ưu 60FPS + Delta-Time + Head Snappy)
+      function initMaritimeTrail() {
+        const DOT_COUNT = 12;
+        const BASE_SIZE = 14;
+        const HEAD_LERP_BASE = 0.75;
+        const TAIL_LERP_BASE = 0.35;
+        const container = document.getElementById('maritime-trail-container');
+        if (!container) return;
+
+        const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (media.matches) return;
+
+        let hasMoved = false;
+        let targetX = window.innerWidth / 2;
+        let targetY = window.innerHeight / 2;
+        let orbitAngle = 0;
+        let lastTime = 0;
+        let rafId = null;
+        const dots = [];
+
+        container.innerHTML = '';
+        for (let i = 0; i < DOT_COUNT; i++) {
+          const el = document.createElement('div');
+          el.className = 'maritime-trail-dot';
+          const scale = 1.0 - (i / (DOT_COUNT - 1)) * 0.55;
+          const opacity = 0.95 - (i / (DOT_COUNT - 1)) * 0.75;
+          el.style.opacity = opacity.toFixed(3);
+          container.appendChild(el);
+          dots.push({ el, x: targetX, y: targetY, scale: parseFloat(scale.toFixed(3)) });
+        }
+
+        function loop(now) {
+          if (!lastTime) lastTime = now;
+          const elapsed = Math.min(now - lastTime, 64);
+          lastTime = now;
+          const dtRatio = elapsed / 16.67;
+
+          const headFactor = Math.min(1 - Math.pow(1 - HEAD_LERP_BASE, dtRatio), 0.96);
+          const tailFactor = Math.min(1 - Math.pow(1 - TAIL_LERP_BASE, dtRatio), 0.88);
+
+          if (!hasMoved) {
+            orbitAngle += 0.022 * dtRatio;
+            const cx = window.innerWidth / 2;
+            const cy = window.innerHeight / 2;
+            const rx = Math.min(window.innerWidth * 0.24, 150);
+            const ry = Math.min(window.innerHeight * 0.17, 95);
+            targetX = cx + Math.cos(orbitAngle) * rx;
+            targetY = cy + Math.sin(orbitAngle) * ry;
+          }
+
+          if (dots.length > 0) {
+            // Chấm đầu bám sát tốc độ thật của chuột
+            dots[0].x += (targetX - dots[0].x) * headFactor;
+            dots[0].y += (targetY - dots[0].y) * headFactor;
+
+            // Các chấm sau lerp 35% uốn lượn từ tính mượt mà
+            for (let i = 1; i < DOT_COUNT; i++) {
+              dots[i].x += (dots[i - 1].x - dots[i].x) * tailFactor;
+              dots[i].y += (dots[i - 1].y - dots[i].y) * tailFactor;
+            }
+
+            for (let i = 0; i < DOT_COUNT; i++) {
+              const d = dots[i];
+              const px = (d.x - BASE_SIZE / 2).toFixed(1);
+              const py = (d.y - BASE_SIZE / 2).toFixed(1);
+              d.el.style.transform = `translate3d(${px}px, ${py}px, 0) scale(${d.scale})`;
+            }
+          }
+          rafId = requestAnimationFrame(loop);
+        }
+
+        rafId = requestAnimationFrame(loop);
+
+        function updatePointer(x, y) {
+          targetX = x;
+          targetY = y;
+          hasMoved = true;
+        }
+
+        window.addEventListener('mousemove', (e) => updatePointer(e.clientX, e.clientY), { passive: true });
+        window.addEventListener('touchmove', (e) => {
+          if (e.touches && e.touches.length > 0) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        window.addEventListener('touchstart', (e) => {
+          if (e.touches && e.touches.length > 0) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        updateActiveStates();
+        initScatterText('.hero-kicker-clean', 0.6, 0);
+        initScatterText('.hero-headline', 1.1, 60);
+        initScatterText('.hero-desc', 0.45, 140);
+        initMaritimeTrail();
+      });
+    </script>
+  </body>
+</html>

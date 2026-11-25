@@ -1,0 +1,13 @@
+node_modules
+dist
+.DS_Store
+*.local
+
+# AI agents & external skill repositories
+.agents/
+.cursor/
+.gemini/
+ui-ux-pro-max-skill/
+3dviz-pro-max/
+
+

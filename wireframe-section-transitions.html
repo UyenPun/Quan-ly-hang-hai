@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wireframe Lab · 4 Hiệu Ứng CHUYỂN TIẾP NỘI DUNG (Content Transitions)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================
+       DESIGN TOKENS (Đồng bộ Clean Maritime Enterprise & /ui-ux)
+       ========================================================== */
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-glass: rgba(255, 255, 255, 0.88);
+      --foreground: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --cyan: #0ea5e9;
+      --cyan-light: #38bdf8;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      /* Bo góc theo chuẩn tool /ui-ux (F1 & M19) */
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 14px;
+      --radius-2xl: 16px;
+
+      --trans-speed: 420ms;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--foreground);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Magnetic Dot Trail Cursor */
+    #maritime-trail-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      overflow: hidden;
+    }
+    .maritime-trail-dot {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      pointer-events: none;
+      will-change: transform;
+      background-color: #0ea5e9;
+      box-shadow: 0 0 8px rgba(14, 165, 233, 0.7);
+    }
+    .maritime-trail-dot:nth-child(-n+4) {
+      background-color: #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+    }
+
+    /* Top Lab Banner & Effect Switcher */
+    .lab-top-panel {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #0b1329;
+      color: #f8fafc;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      padding: 0.85rem 1.5rem;
+    }
+    .lab-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .lab-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .lab-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: rgba(14, 165, 233, 0.2);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+    }
+    .lab-heading {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+    .lab-heading span {
+      color: #38bdf8;
+    }
+
+    /* 4 Effect Selector Buttons */
+    .effects-tabs-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 0.3rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .effect-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.9rem;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .effect-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .effect-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+      box-shadow: 0 0 12px rgba(14, 165, 233, 0.4);
+    }
+
+    /* Quick Jump Selector Bar */
+    .quick-jump-bar {
+      max-width: 1320px;
+      margin: 1.25rem auto 0;
+      padding: 0 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+    .jump-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .jump-pill {
+      padding: 0.35rem 0.75rem;
+      font-size: 0.775rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--foreground);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .jump-pill:hover {
+      border-color: #38bdf8;
+      background: rgba(14, 165, 233, 0.06);
+    }
+    .jump-pill.active {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+
+    /* Simulation App Wrapper */
+    .simulation-app-wrapper {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #e0f2fe 0%, #f0fdf4 12%, #f8fafc 26%, #f8fafc 100%);
+      padding-bottom: 5rem;
+    }
+
+    /* Floating Island Header (Kiểu 3 bo góc 16px) */
+    .floating-header-outer {
+      position: sticky;
+      top: 60px;
+      z-index: 40;
+      display: flex;
+      justify-content: center;
+      padding: 0 1.5rem;
+      pointer-events: none;
+    }
+    .floating-island-dock {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 1240px;
+      height: 66px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: var(--radius-2xl); /* 16px */
+      box-shadow: 0 14px 34px -4px rgba(14, 165, 233, 0.14), 0 4px 12px rgba(0, 0, 0, 0.05);
+      padding: 0 1.25rem 0 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--foreground);
+    }
+    .brand-logo-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 1.2rem;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+    }
+    .brand-text {
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+    }
+    .nav-links-dock {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .dock-link {
+      height: 34px;
+      padding: 0 0.85rem;
+      border-radius: var(--radius-md); /* 8px */
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      transition: all 0.15s ease;
+    }
+    .dock-link:hover {
+      color: var(--foreground);
+      background: rgba(14, 165, 233, 0.08);
+    }
+    .dock-link.active {
+      color: #ffffff;
+      background: #0284c7;
+      font-weight: 600;
+    }
+    .dock-cta-btn {
+      height: 38px;
+      padding: 0 1.15rem;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* Layout Grid */
+    .journey-layout-grid {
+      max-width: 1320px;
+      margin: 1.75rem auto 4rem;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 2.25rem;
+      align-items: flex-start;
+    }
+
+    /* Cột Trái: Waypoint Stepper Minimal */
+    .rail-sticky-wrap {
+      position: sticky;
+      top: 145px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-2xl);
+      padding: 1.25rem 1rem;
+      box-shadow: 0 10px 25px -4px rgba(0, 0, 0, 0.04);
+    }
+    .rail-header-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 0.75rem;
+    }
+    .rail-title {
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+    .rail-nodes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .waypoint-node {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.6rem 0.65rem;
+      border-radius: var(--radius-lg);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+    .waypoint-node:hover {
+      background: rgba(14, 165, 233, 0.05);
+    }
+    .waypoint-node.active {
+      background: rgba(37, 99, 235, 0.08);
+      border-color: rgba(37, 99, 235, 0.25);
+    }
+    .buoy-icon-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      border: 2px solid var(--surface);
+      box-shadow: 0 0 0 2px var(--border);
+    }
+    .waypoint-node.active .buoy-icon-dot {
+      background: #0ea5e9;
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.4);
+    }
+    .node-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #334155;
+    }
+    .waypoint-node.active .node-title {
+      color: var(--foreground);
+      font-weight: 700;
+    }
+
+    /* Cột Phải: Các Khối Nội Dung (Target chính của Hiệu Ứng) */
+    .sections-main-col {
+      display: flex;
+      flex-direction: column;
+      gap: 3rem;
+      position: relative;
+    }
+
+    .journey-section {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-2xl);
+      box-shadow: 0 8px 30px -4px rgba(0, 0, 0, 0.04);
+      padding: 2.25rem 2.5rem;
+      overflow: hidden;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .journey-section.is-active-focus {
+      border-color: rgba(14, 165, 233, 0.45);
+      box-shadow: 0 16px 40px -6px rgba(14, 165, 233, 0.12);
+    }
+
+    /* Thanh Điều Khiển Replay Trực Tiếp Trên Mỗi Section */
+    .section-replay-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px dashed var(--border);
+    }
+    .effect-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.725rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: rgba(37, 99, 235, 0.08);
+      border: 1px solid rgba(37, 99, 235, 0.2);
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+    }
+    .replay-trigger-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      font-size: 0.775rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .replay-trigger-btn:hover {
+      background: #1e293b;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25);
+    }
+
+    /* Kicker & Heading */
+    .kicker-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      letter-spacing: 0.075em;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+    .kicker-row .kicker-num {
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+    }
+
+    .section-title {
+      font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      color: var(--foreground);
+      margin-bottom: 1rem;
+    }
+    .section-title .highlight {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .section-desc {
+      font-size: 0.9375rem;
+      color: var(--muted);
+      line-height: 1.68;
+      max-width: 780px;
+      margin-bottom: 1.75rem;
+    }
+
+    /* Cards Grid */
+    .features-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1.5rem;
+      position: relative;
+    }
+    .feature-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl); /* 14px */
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .feature-card-num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .feature-card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--foreground);
+    }
+    .feature-card-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .metric-number-big {
+      font-family: var(--font-mono);
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--foreground);
+      letter-spacing: -0.03em;
+      line-height: 1;
+      margin: 0.25rem 0;
+    }
+
+    /* ==========================================================
+       4 BỘ HIỆU ỨNG TẬP TRUNG 100% VÀO PHẦN NỘI DUNG (CONTENT)
+       ========================================================== */
+
+    /* ----------------------------------------------------------
+       KIỂU 1: 3D CARD FLIP & HOLOGRAPHIC SHEEN (Lật thẻ 3D buồng lái)
+       ---------------------------------------------------------- */
+    .effect-mode-1 .is-animating .section-title {
+      animation: depthPushTitle 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @keyframes depthPushTitle {
+      0% { transform: perspective(800px) translateZ(-50px); opacity: 0; }
+      100% { transform: perspective(800px) translateZ(0); opacity: 1; }
+    }
+    .effect-mode-1 .is-animating .feature-card {
+      transform-origin: center bottom;
+    }
+    .effect-mode-1 .is-animating .feature-card:nth-child(1) {
+      animation: cardFlip3D 0.45s 0.04s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .effect-mode-1 .is-animating .feature-card:nth-child(2) {
+      animation: cardFlip3D 0.45s 0.12s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .effect-mode-1 .is-animating .feature-card:nth-child(3) {
+      animation: cardFlip3D 0.45s 0.20s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @keyframes cardFlip3D {
+      0% { transform: perspective(1000px) rotateX(18deg) translateY(32px); opacity: 0; }
+      100% { transform: perspective(1000px) rotateX(0deg) translateY(0); opacity: 1; }
+    }
+    /* Vệt sáng Hologram Sheen lướt chéo qua mặt kính card */
+    .effect-mode-1 .is-animating .feature-card::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -120%;
+      width: 60%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+      transform: rotate(25deg);
+      pointer-events: none;
+      animation: sheenShineSweep 0.65s 0.22s ease-out forwards;
+    }
+    @keyframes sheenShineSweep {
+      0% { left: -120%; }
+      100% { left: 220%; }
+    }
+
+    /* ----------------------------------------------------------
+       KIỂU 2: RADAR CURTAIN WIPE & ODOMETER ROLL (Màn trập quét Radar)
+       ---------------------------------------------------------- */
+    .effect-mode-2 .is-animating .section-title {
+      animation: titleScanGlow 0.45s ease-out both;
+    }
+    @keyframes titleScanGlow {
+      0% { opacity: 0; transform: translateY(12px); letter-spacing: 0.02em; }
+      100% { opacity: 1; transform: translateY(0); letter-spacing: -0.025em; }
+    }
+    .effect-mode-2 .is-animating .features-card-grid {
+      clip-path: inset(0 0 100% 0);
+      animation: curtainWipeDown 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+    @keyframes curtainWipeDown {
+      0% { clip-path: inset(0 0 100% 0); }
+      100% { clip-path: inset(0 0 0% 0); }
+    }
+    /* Đường viền laser quét ngang theo mép màn trập */
+    .effect-mode-2 .is-animating .features-card-grid::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: #38bdf8;
+      box-shadow: 0 0 14px #38bdf8, 0 0 28px #0ea5e9;
+      z-index: 20;
+      animation: laserScanLine 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+    @keyframes laserScanLine {
+      0% { top: 0%; opacity: 1; }
+      90% { opacity: 1; }
+      100% { top: 100%; opacity: 0; }
+    }
+    /* Các con số nhấp nháy phát sáng công nghệ cao */
+    .effect-mode-2 .is-animating .metric-number-big {
+      animation: numberFlashGreen 0.6s ease-out both;
+    }
+    @keyframes numberFlashGreen {
+      0% { color: #38bdf8; text-shadow: 0 0 12px #38bdf8; }
+      60% { color: #0284c7; }
+      100% { color: var(--foreground); text-shadow: none; }
+    }
+
+    /* ----------------------------------------------------------
+       KIỂU 3: STAGGERED WAVE SPRING & FLOAT (Lượn sóng đàn hồi So le)
+       ---------------------------------------------------------- */
+    .effect-mode-3 .is-animating .kicker-row {
+      animation: waveHop 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .effect-mode-3 .is-animating .section-title {
+      animation: waveHop 0.45s 0.04s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .effect-mode-3 .is-animating .section-desc {
+      animation: waveHop 0.45s 0.08s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .effect-mode-3 .is-animating .feature-card:nth-child(1) {
+      animation: waveSpringCard 0.5s 0.10s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+    }
+    .effect-mode-3 .is-animating .feature-card:nth-child(2) {
+      animation: waveSpringCard 0.5s 0.18s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+    }
+    .effect-mode-3 .is-animating .feature-card:nth-child(3) {
+      animation: waveSpringCard 0.5s 0.26s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+    }
+    @keyframes waveHop {
+      0% { transform: translateY(18px); opacity: 0; }
+      70% { transform: translateY(-3px); opacity: 0.95; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes waveSpringCard {
+      0% { transform: translateY(38px) scale(0.95); opacity: 0; }
+      75% { transform: translateY(-5px) scale(1.01); opacity: 0.98; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    /* Chuyển động bồng bềnh hữu cơ idle float nhẹ nhàng */
+    .effect-mode-3 .journey-section:hover .feature-card:nth-child(1) {
+      animation: marineFloat 3.2s infinite ease-in-out;
+    }
+    .effect-mode-3 .journey-section:hover .feature-card:nth-child(2) {
+      animation: marineFloat 3.2s 0.4s infinite ease-in-out;
+    }
+    .effect-mode-3 .journey-section:hover .feature-card:nth-child(3) {
+      animation: marineFloat 3.2s 0.8s infinite ease-in-out;
+    }
+    @keyframes marineFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* ----------------------------------------------------------
+       KIỂU 4: BLUEPRINT WIREFRAME MATERIALIZE & SCRAMBLE (Kết tinh khung dây)
+       ---------------------------------------------------------- */
+    .effect-mode-4 .is-animating .feature-card {
+      animation: wireframeMaterialize 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .effect-mode-4 .is-animating .feature-card:nth-child(1) { animation-delay: 0.04s; }
+    .effect-mode-4 .is-animating .feature-card:nth-child(2) { animation-delay: 0.12s; }
+    .effect-mode-4 .is-animating .feature-card:nth-child(3) { animation-delay: 0.20s; }
+
+    @keyframes wireframeMaterialize {
+      0% {
+        background: transparent;
+        border: 1.5px dashed #0284c7;
+        box-shadow: 0 0 16px rgba(14, 165, 233, 0.35);
+        transform: scale(0.96);
+        opacity: 0.3;
+      }
+      40% {
+        background: rgba(14, 165, 233, 0.06);
+        border: 1.5px solid #38bdf8;
+        box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+        opacity: 0.85;
+      }
+      100% {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        box-shadow: none;
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+    .effect-mode-4 .is-animating .section-title {
+      animation: textGlitchMaterialize 0.45s ease-out both;
+    }
+    @keyframes textGlitchMaterialize {
+      0% { opacity: 0; filter: blur(6px); transform: translateX(-14px); color: #0284c7; }
+      50% { opacity: 0.85; filter: blur(1px); transform: translateX(3px); color: #2563eb; }
+      100% { opacity: 1; filter: none; transform: translateX(0); color: var(--foreground); }
+    }
+
+    /* Comparison Table at Bottom */
+    .specs-summary-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: var(--radius-2xl);
+      padding: 2rem;
+      margin-top: 3.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .specs-summary-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #38bdf8;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .specs-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.825rem;
+    }
+    .specs-table th, .specs-table td {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .specs-table th {
+      color: #94a3b8;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.725rem;
+      letter-spacing: 0.05em;
+    }
+    .specs-table tr:hover td {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .tag-badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+    .tag-cyan { background: rgba(14, 165, 233, 0.2); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
+    .tag-blue { background: rgba(37, 99, 235, 0.25); color: #60a5fa; border: 1px solid rgba(37, 99, 235, 0.4); }
+    .tag-emerald { background: rgba(16, 185, 129, 0.25); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .tag-purple { background: rgba(168, 85, 247, 0.25); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.4); }
+
+    /* Toast */
+    .mini-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #fff;
+      padding: 0.75rem 1.25rem;
+      border-radius: 10px;
+      border: 1px solid #38bdf8;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      font-size: 0.85rem;
+      font-weight: 600;
+      z-index: 10000;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .mini-toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 900px) {
+      .journey-layout-grid {
+        grid-template-columns: 1fr;
+      }
+      .rail-sticky-wrap {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body class="effect-mode-1">
+
+  <!-- Magnetic Dot Trail Canvas -->
+  <div id="maritime-trail-container" aria-hidden="true"></div>
+
+  <!-- Top Lab Control Bar -->
+  <header class="lab-top-panel">
+    <div class="lab-inner">
+      <div class="lab-title-row">
+        <span class="lab-badge">Content Motion Lab</span>
+        <h1 class="lab-heading">4 Hiệu Ứng CHUYỂN TIẾP NỘI DUNG · <span>VTS Content Transitions</span></h1>
+      </div>
+
+      <!-- 4 Content Transition Effect Buttons -->
+      <div class="effects-tabs-group" role="tablist" aria-label="Bộ chọn hiệu ứng chuyển mục nội dung">
+        <button class="effect-btn active" data-mode="1" onclick="switchEffectMode(1)">
+          <span>🎴 1. Lật thẻ 3D & Hologram Sheen</span>
+        </button>
+        <button class="effect-btn" data-mode="2" onclick="switchEffectMode(2)">
+          <span>📡 2. Màn trập Radar & Đếm Odometer</span>
+        </button>
+        <button class="effect-btn" data-mode="3" onclick="switchEffectMode(3)">
+          <span>🌊 3. Sóng lượn So Le & Bồng bềnh</span>
+        </button>
+        <button class="effect-btn" data-mode="4" onclick="switchEffectMode(4)">
+          <span>📐 4. Kết tinh Khung dây & Giải mã chữ</span>
+        </button>
+      </div>
+
+      <!-- Controls -->
+      <div style="display:flex; align-items:center; gap:0.5rem;">
+        <button class="effect-btn" style="background:rgba(255,255,255,0.1); color:#fff;" onclick="replayCurrentSection()">
+          <span>▶ Chạy Lại Hiệu Ứng</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Quick Jump Bar để bấm xem chuyển đổi nội dung ngay -->
+  <div class="quick-jump-bar">
+    <span class="jump-label">Bấm để nhảy tới mục:</span>
+    <button class="jump-pill active" onclick="jumpToSection('section-hero', this)">Mục 01: Hero</button>
+    <button class="jump-pill" onclick="jumpToSection('section-challenges', this)">Mục 02: Thách thức</button>
+    <button class="jump-pill" onclick="jumpToSection('section-capabilities', this)">Mục 03: Năng lực Orbit</button>
+    <button class="jump-pill" onclick="jumpToSection('section-features', this)">Mục 04: Tính năng VTS</button>
+    <button class="jump-pill" onclick="jumpToSection('section-metrics', this)">Mục 05: Số liệu ROI</button>
+  </div>
+
+  <!-- Simulation App Wrapper -->
+  <div class="simulation-app-wrapper">
+
+    <!-- Floating Island Header (Kiểu 3 bo góc 16px) -->
+    <div class="floating-header-outer">
+      <header class="floating-island-dock">
+        <a href="#section-hero" class="brand-group">
+          <div class="brand-logo-circle">⚓</div>
+          <span class="brand-text">PUN Project</span>
+        </a>
+
+        <nav class="nav-links-dock">
+          <button class="dock-link active" onclick="jumpToSection('section-hero')">Tổng quan</button>
+          <button class="dock-link" onclick="jumpToSection('section-challenges')">Thách thức</button>
+          <button class="dock-link" onclick="jumpToSection('section-capabilities')">Năng lực Orbit</button>
+          <button class="dock-link" onclick="jumpToSection('section-features')">Tính năng VTS</button>
+          <button class="dock-link" onclick="jumpToSection('section-metrics')">Số liệu ROI</button>
+        </nav>
+
+        <button class="dock-cta-btn" onclick="showToast('Đang mở màn hình Điều hành VTS Live...')">
+          <span>Vào VTS Live →</span>
+        </button>
+      </header>
+    </div>
+
+    <!-- Main Two-Column Layout -->
+    <main class="journey-layout-grid">
+
+      <!-- Cột Trái: Waypoint Stepper Minimal -->
+      <aside class="rail-sticky-wrap" aria-label="Thanh hoa tiêu hải trình VTS">
+        <div class="rail-header-box">
+          <span class="rail-title">HẢI TRÌNH VTS</span>
+          <span style="font-family:var(--font-mono); font-size:0.7rem; color:var(--muted);" id="rail-distance-indicator">0.0 NM</span>
+        </div>
+
+        <div class="rail-nodes-list" id="rail-list">
+          <button class="waypoint-node active" data-target="section-hero" onclick="jumpToSection('section-hero')">
+            <span class="buoy-icon-dot"></span>
+            <span class="node-title">01 / Tổng quan luồng AIS</span>
+          </button>
+          <button class="waypoint-node" data-target="section-challenges" onclick="jumpToSection('section-challenges')">
+            <span class="buoy-icon-dot"></span>
+            <span class="node-title">02 / Thách thức & Giải pháp</span>
+          </button>
+          <button class="waypoint-node" data-target="section-capabilities" onclick="jumpToSection('section-capabilities')">
+            <span class="buoy-icon-dot"></span>
+            <span class="node-title">03 / Năng lực Orbit</span>
+          </button>
+          <button class="waypoint-node" data-target="section-features" onclick="jumpToSection('section-features')">
+            <span class="buoy-icon-dot"></span>
+            <span class="node-title">04 / Tính năng VTS</span>
+          </button>
+          <button class="waypoint-node" data-target="section-metrics" onclick="jumpToSection('section-metrics')">
+            <span class="buoy-icon-dot"></span>
+            <span class="node-title">05 / Hiệu quả & Số liệu</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Cột Phải: Các Khối Nội Dung (Target chính của Hiệu Ứng) -->
+      <div class="sections-main-col">
+
+        <!-- SECTION 1: HERO OVERVIEW -->
+        <section id="section-hero" class="journey-section is-active-focus is-animating">
+          <div class="section-replay-toolbar">
+            <span class="effect-status-badge" id="badge-mode-1">ĐANG BẬT: 1. Lật thẻ 3D & Hologram Sheen</span>
+            <button class="replay-trigger-btn" onclick="replaySectionAnim('section-hero')">
+              <span>⚡ Xem lại hiệu ứng nội dung</span>
+            </button>
+          </div>
+
+          <div class="kicker-row">
+            <span class="kicker-num">01</span>
+            <span>/</span>
+            <span>SEAPULSE VTS · GIÁM SÁT & ĐIỀU PHỐI LUỒNG HÀNG HẢI</span>
+          </div>
+
+          <h2 class="section-title">
+            Từ tín hiệu radar AIS,<br>
+            <span class="highlight">đến toàn cảnh luồng an toàn</span>
+          </h2>
+
+          <p class="section-desc">
+            Nền tảng VTS thế hệ mới số hóa hải đồ ECDIS, điều phối tàu cập bến và cảnh báo sớm nguy cơ đâm va CPA/TCPA cho toàn vùng nước cảng biển Vũng Tàu - Thị Vải - Sài Gòn.
+          </p>
+
+          <div class="features-card-grid">
+            <div class="feature-card">
+              <span class="feature-card-num">01 / RADAR BỜ</span>
+              <div class="metric-number-big" data-target="100" data-suffix="%">100%</div>
+              <h3 class="feature-card-title">Bao phủ luồng lạch</h3>
+              <p class="feature-card-desc">Tích hợp radar bờ quét 360 độ từ Phao số 0 đến cầu cảng.</p>
+            </div>
+            <div class="feature-card">
+              <span class="feature-card-num">02 / AIS TELEMETRY</span>
+              <div class="metric-number-big" data-target="3" data-prefix="< " data-suffix="s">&lt; 3s</div>
+              <h3 class="feature-card-title">Độ trễ thời gian thực</h3>
+              <p class="feature-card-desc">Cập nhật tọa độ, tốc độ SOG và hướng đi COG mỗi 3 giây.</p>
+            </div>
+            <div class="feature-card">
+              <span class="feature-card-num">03 / CHUẨN QUỐC TẾ</span>
+              <div class="metric-number-big" style="font-size:1.6rem; margin-top:0.6rem;">S-57/S-63</div>
+              <h3 class="feature-card-title">Chuẩn hải đồ điện tử</h3>
+              <p class="feature-card-desc">Hải đồ vector giải mã tiêu chuẩn tổ chức thủy đạc quốc tế.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: CHALLENGES & SOLUTIONS -->
+        <section id="section-challenges" class="journey-section">
+          <div class="section-replay-toolbar">
+            <span class="effect-status-badge" id="badge-mode-2">ĐANG BẬT: 1. Lật thẻ 3D & Hologram Sheen</span>
+            <button class="replay-trigger-btn" onclick="replaySectionAnim('section-challenges')">
+              <span>⚡ Xem lại hiệu ứng nội dung</span>
+            </button>
+          </div>
+
+          <div class="kicker-row">
+            <span class="kicker-num">02</span>
+            <span>/</span>
+            <span>THÁCH THỨC VẬN HÀNH & GIẢI PHÁP</span>
+          </div>
+
+          <h2 class="section-title">
+            Thách Thức Logistics Hàng Hải <span class="highlight">Được Giải Quyết</span>
+          </h2>
+
+          <p class="section-desc">
+            Điều phối hoa tiêu, cầu cảng và nguy cơ đâm va trên luồng hẹp là bài toán sống còn. Hệ thống xóa bỏ điểm mù và tự động hóa cảnh báo CPA/TCPA.
+          </p>
+
+          <div class="features-card-grid">
+            <div class="feature-card">
+              <span class="feature-card-num">01 / CPA & TCPA</span>
+              <div class="metric-number-big" data-target="15" data-suffix=" Phút">15 Phút</div>
+              <h3 class="feature-card-title">Ngăn ngừa đâm va sớm</h3>
+              <p class="feature-card-desc">Tính toán giao cắt hải trình và quỹ đạo né tránh tự động.</p>
+            </div>
+            <div class="feature-card">
+              <span class="feature-card-num">02 / MỚN NƯỚC LUỒNG</span>
+              <div class="metric-number-big" data-target="12.5" data-prefix="-" data-suffix="m">-12.5m</div>
+              <h3 class="feature-card-title">Kiểm soát UKC triều rút</h3>
+              <p class="feature-card-desc">Cảnh báo cạn luồng Soài Rạp theo dự báo mực nước triều.</p>
+            </div>
+            <div class="feature-card">
+              <span class="feature-card-num">03 / ĐIỀU PHỐI BẾN BÃI</span>
+              <div class="metric-number-big" data-target="42" data-prefix="-" data-suffix="%" style="color:#16a34a;">-42%</div>
+              <h3 class="feature-card-title">Thời gian neo chờ vịnh</h3>
+              <p class="feature-card-desc">Giảm tối đa chi phí lưu tàu neo ngoài vịnh Gành Rái.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 3: CAPABILITIES ORBIT -->
+        <section id="section-capabilities" class="journey-section">
+          <div class="section-replay-toolbar">
+            <span class="effect-status-badge" id="badge-mode-3">ĐANG BẬT: 1. Lật thẻ 3D & Hologram Sheen</span>
+            <button class="replay-trigger-btn" onclick="replaySectionAnim('section-capabilities')">
+              <span>⚡ Xem lại hiệu ứng nội dung</span>
+            </button>
+          </div>
+
+          <div class="kicker-row">
+            <span class="kicker-num">03</span>
+            <span>/</span>
+            <span>NĂNG LỰC CỐT LÕI ORBIT</span>
+          </div>
+
+          <h2 class="section-title">
+            Một nền tảng, <span class="highlight">nhiều năng lực làm việc như một khối</span>
+          </h2>
+
+          <p class="section-desc">
+            Sơ đồ quỹ đạo đồng tâm kết nối 4 phân hệ trụ cột: Giám sát radar AIS, Phân tích hải lưu & thủy triều, Cảnh báo đâm va CPA, và Điều hành xếp dỡ container.
+          </p>
+
+          <div class="features-card-grid">
+            <div class="feature-card">
+              <span class="feature-card-num">ORBIT 01</span>
+              <div class="metric-number-big" data-target="10000" data-suffix="+">10,000+</div>
+              <h3 class="feature-card-title">VTS Core Engine</h3>
+              <p class="feature-card-desc">Nhận diện và lọc bản tin AIS mỗi phút không thất thoát.</p>
+            </div>
+            <div class="feature-card">
+              <span class="feature-card-num">ORBIT 02</span>
+              <div class="metric-number-big" data-target="100" data-suffix="%">100%</div>
+              <h3 class="feature-card-title">Tidal Current Sensor</h3>
+              <p class="feature-card-desc">Mô phỏng dòng chảy ngầm và tốc độ trôi dạt của tàu mẹ.</p>
+            </div>
+            <div class="feature-card">
+              <span class="feature-card-num">ORBIT 03</span>
+              <div class="metric-number-big" style="font-size:1.6rem; margin-top:0.6rem;">B1 — B5</div>
+              <h3 class="feature-card-title">Smart Berth Scheduler</h3>
+              <p class="feature-card-desc">Tự động gán cầu bến theo tải trọng và mớn nước.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 4: FEATURES MATRIX -->
+        <section id="section-features" class="journey-section">
+          <div class="section-replay-toolbar">
+            <span class="effect-status-badge" id="badge-mode-4">ĐANG BẬT: 1. Lật thẻ 3D & Hologram Sheen</span>
+            <button class="replay-trigger-btn" onclick="replaySectionAnim('section-features')">
+              <span>⚡ Xem lại hiệu ứng nội dung</span>
+            </button>
+          </div>
+
+          <div class="kicker-row">
+            <span class="kicker-num">04</span>
+            <span>/</span>
+            <span>CÔNG CỤ ĐIỀU PHỐI VTS CHUYÊN SÂU</span>
+          </div>
+
+          <h2 class="section-title">
+            Bộ công cụ trực quan <span class="highlight">dành cho Sĩ quan VTS</span>
+          </h2>
+
+          <p class="section-desc">
+            Tối ưu hóa thao tác người dùng bằng phím tắt, tìm kiếm tàu theo tên / MMSI / Call-sign và trích xuất hải trình quá khứ để giám định hàng hải.
+          </p>
+
+          <div class="features-card-grid">
+            <div class="feature-card">
+              <span class="feature-card-num">TOOL 01</span>
+              <h3 class="feature-card-title">Replay Hải trình 4K</h3>
+              <p class="feature-card-desc">Tua lại toàn bộ diễn biến luồng lạch từng giây phục vụ cứu nạn.</p>
+            </div>
+            <div class="feature-card">
+              <span class="feature-card-num">TOOL 02</span>
+              <h3 class="feature-card-title">Vùng An Toàn Động</h3>
+              <p class="feature-card-desc">Thiết lập đa giác cảnh báo xung quanh công trình giàn khoan.</p>
+            </div>
+            <div class="feature-card">
+              <span class="feature-card-num">TOOL 03</span>
+              <h3 class="feature-card-title">Kênh Đàm Thoại VHF</h3>
+              <p class="feature-card-desc">Ghi âm đồng bộ tần số hoa tiêu 161.975MHz theo thời gian thực.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 5: ROI METRICS -->
+        <section id="section-metrics" class="journey-section">
+          <div class="section-replay-toolbar">
+            <span class="effect-status-badge" id="badge-mode-5">ĐANG BẬT: 1. Lật thẻ 3D & Hologram Sheen</span>
+            <button class="replay-trigger-btn" onclick="replaySectionAnim('section-metrics')">
+              <span>⚡ Xem lại hiệu ứng nội dung</span>
+            </button>
+          </div>
+
+          <div class="kicker-row">
+            <span class="kicker-num">05</span>
+            <span>/</span>
+            <span>HIỆU QUẢ VẬN HÀNH & BẰNG CHỨNG ROI</span>
+          </div>
+
+          <h2 class="section-title">
+            Dẫn chứng số liệu từ <span class="highlight">450+ doanh nghiệp cảng biển</span>
+          </h2>
+
+          <p class="section-desc">
+            Hiệu quả định lượng được đo lường thực tế trên luồng hàng hải Vũng Tàu - Sài Gòn sau 12 tháng triển khai thí điểm.
+          </p>
+
+          <div class="features-card-grid">
+            <div class="feature-card">
+              <span class="feature-card-num">METRIC 01</span>
+              <div class="metric-number-big" data-target="42" data-prefix="-" data-suffix="%" style="color:#0ea5e9;">-42%</div>
+              <h3 class="feature-card-title">Thời gian neo chờ</h3>
+              <p class="feature-card-desc">Tiết kiệm trung bình $14,000 chi phí lưu tàu cho mỗi chuyến container.</p>
+            </div>
+            <div class="feature-card">
+              <span class="feature-card-num">METRIC 02</span>
+              <div class="metric-number-big" data-target="0" style="color:#16a34a;">0</div>
+              <h3 class="feature-card-title">Vụ va chạm luồng</h3>
+              <p class="feature-card-desc">100% cảnh báo sớm nguy cơ đâm va được hoa tiêu xử lý an toàn.</p>
+            </div>
+            <div class="feature-card">
+              <span class="feature-card-num">METRIC 03</span>
+              <div class="metric-number-big" data-target="31" data-prefix="+" data-suffix="%" style="color:#2563eb;">+31%</div>
+              <h3 class="feature-card-title">Công suất giải phóng</h3>
+              <p class="feature-card-desc">Tăng năng lực bốc dỡ của Cái Mép - Thị Vải không cần mở rộng cầu cảng.</p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Bottom Specs & Motion Tokens Table -->
+    <section style="max-width: 1320px; margin: 0 auto; padding: 0 1.5rem;">
+      <div class="specs-summary-box">
+        <h3 class="specs-summary-title">
+          <span>📐</span> So Sánh Kỹ Thuật 4 Hiệu Ứng Chuyển Tiếp Nội Dung (Content Motion Tokens)
+        </h3>
+        <p style="font-size:0.875rem; color:#94a3b8; line-height:1.6;">
+          Cả 4 hiệu ứng đều tác động trực tiếp vào các phần tử nội dung (thẻ Card, Tiêu đề, Con số Metric) theo đúng tiêu chuẩn Motion của tool <code>/ui-ux</code> (Luật J10 & J7).
+        </p>
+
+        <table class="specs-table">
+          <thead>
+            <tr>
+              <th>Phương án</th>
+              <th>Hành vi của NỘI DUNG (Content Motion)</th>
+              <th>Hiệu ứng trên thẻ Card</th>
+              <th>Hiệu ứng trên Tiêu đề & Con số</th>
+              <th>Cảm giác trải nghiệm (UX Feeling)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="tag-badge tag-cyan">1. Lật thẻ 3D & Sheen</span></td>
+              <td>Card nghiêng 3D lật mở + vệt sáng Hologram lướt chéo mặt kính</td>
+              <td><code>rotateX(18deg) -> 0deg</code> + Ánh sáng phản xạ chéo</td>
+              <td>Tiêu đề đẩy từ độ sâu không gian <code>translateZ(-50px)</code></td>
+              <td>Hiện đại, công nghệ cao như buồng lái tàu ngầm/tàu hoa tiêu</td>
+            </tr>
+            <tr>
+              <td><span class="tag-badge tag-blue">2. Màn trập & Đếm số</span></td>
+              <td>Laser cyan quét mở rèm màn trập + Con số đếm tăng lướt (Odometer)</td>
+              <td>Mở ra từ đường cắt laser <code>clip-path: inset()</code></td>
+              <td>Con số metric đếm từ 0 lên giá trị đích</td>
+              <td>Chuẩn đài kiểm soát không lưu / hàng hải VTS chuyên nghiệp</td>
+            </tr>
+            <tr>
+              <td><span class="tag-badge tag-emerald">3. Sóng lượn & Bồng bềnh</span></td>
+              <td>Các card nhô lên theo sóng sin so le 80ms + bồng bềnh hữu cơ</td>
+              <td>Lượn lò xo đàn hồi <code>cubic-bezier(0.34, 1.4, 0.64, 1)</code></td>
+              <td>Kicker, Tiêu đề nhấp nhô nhẹ theo nhịp sóng</td>
+              <td>Thư thái, sinh động, chuẩn tinh thần đại dương hữu cơ</td>
+            </tr>
+            <tr>
+              <td><span class="tag-badge tag-purple">4. Khung dây & Giải mã</span></td>
+              <td>Khung dây Wireframe dashed cyan kết tinh thành thẻ card sứ</td>
+              <td>Từ khung nét đứt phát sáng kết tinh thành card đặc</td>
+              <td>Chữ giải mã Scramble từ mã tọa độ thành tiếng Việt</td>
+              <td>Đậm chất mã hóa dữ liệu hàng hải ECDIS / AIS số hóa</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Toast -->
+  <div class="mini-toast" id="lab-toast" role="status" aria-live="polite">
+    <span id="toast-icon">ℹ️</span>
+    <span id="toast-msg">Thông báo</span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      let currentMode = 1;
+      let activeSectionId = 'section-hero';
+
+      const modeNames = [
+        '1. Lật thẻ 3D & Hologram Sheen',
+        '2. Màn trập Radar & Đếm Odometer',
+        '3. Sóng lượn So Le & Bồng bềnh',
+        '4. Kết tinh Khung dây & Giải mã chữ'
+      ];
+
+      // 1. Chuyển đổi giữa 4 Mode hiệu ứng Nội Dung
+      window.switchEffectMode = function (mode) {
+        currentMode = mode;
+        document.body.className = `effect-mode-${mode}`;
+
+        document.querySelectorAll('.effect-btn').forEach(b => {
+          b.classList.toggle('active', parseInt(b.dataset.mode) === mode);
+        });
+
+        // Cập nhật text badge trên các section
+        for (let i = 1; i <= 5; i++) {
+          const badge = document.getElementById(`badge-mode-${i}`);
+          if (badge) badge.textContent = `ĐANG BẬT: ${modeNames[mode - 1]}`;
+        }
+
+        showToast(`Đã chọn Hiệu ứng Nội Dung: ${modeNames[mode - 1]}`);
+
+        // Chạy lại hiệu ứng trên section hiện tại để xem ngay
+        replayCurrentSection();
+      };
+
+      // 2. Chạy lại animation trên 1 section cụ thể
+      window.replaySectionAnim = function (sectionId) {
+        const sec = document.getElementById(sectionId);
+        if (!sec) return;
+
+        // Reset animation trigger
+        sec.classList.remove('is-animating');
+        void sec.offsetWidth; // Force Reflow
+        sec.classList.add('is-animating');
+
+        // Nếu ở Mode 2 (Odometer counter) -> Chạy đếm số
+        if (currentMode === 2) {
+          runOdometerNumbers(sec);
+        }
+
+        // Nếu ở Mode 4 (Scramble Text) -> Chạy giải mã chữ
+        if (currentMode === 4) {
+          runScrambleTitle(sec);
+        }
+      };
+
+      window.replayCurrentSection = function () {
+        replaySectionAnim(activeSectionId);
+      };
+
+      // 3. Chuyển mục (Jump to Section)
+      window.jumpToSection = function (sectionId, clickedPill) {
+        activeSectionId = sectionId;
+        const targetEl = document.getElementById(sectionId);
+        if (!targetEl) return;
+
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        // Cập nhật focus
+        document.querySelectorAll('.journey-section').forEach(s => s.classList.remove('is-active-focus'));
+        targetEl.classList.add('is-active-focus');
+
+        // Kích hoạt hiệu ứng nội dung trên section đó
+        replaySectionAnim(sectionId);
+
+        // Cập nhật pill quick jump
+        document.querySelectorAll('.jump-pill').forEach(p => p.classList.remove('active'));
+        if (clickedPill) clickedPill.classList.add('active');
+
+        // Cập nhật waypoint left
+        document.querySelectorAll('.waypoint-node').forEach(node => {
+          node.classList.toggle('active', node.dataset.target === sectionId);
+        });
+
+        // Cập nhật header dock link
+        document.querySelectorAll('.dock-link').forEach(link => {
+          const text = link.textContent.trim().toLowerCase();
+          const targetLower = sectionId.toLowerCase();
+          const matches = (targetLower.includes('hero') && text.includes('tổng quan')) ||
+                          (targetLower.includes('challenges') && text.includes('thách thức')) ||
+                          (targetLower.includes('capabilities') && text.includes('năng lực')) ||
+                          (targetLower.includes('features') && text.includes('tính năng')) ||
+                          (targetLower.includes('metrics') && text.includes('số liệu'));
+          link.classList.toggle('active', matches);
+        });
+      };
+
+      // 4. Hiệu ứng Mode 2: Đếm số Odometer lướt nhanh
+      function runOdometerNumbers(container) {
+        const numEls = container.querySelectorAll('.metric-number-big[data-target]');
+        numEls.forEach(el => {
+          const target = parseFloat(el.dataset.target);
+          const prefix = el.dataset.prefix || '';
+          const suffix = el.dataset.suffix || '';
+          const isFloat = String(target).includes('.');
+          const duration = 500;
+          const startTime = performance.now();
+
+          function updateNumber(now) {
+            const progress = Math.min((now - startTime) / duration, 1);
+            const easeOut = 1 - Math.pow(1 - progress, 3);
+            const current = easeOut * target;
+
+            el.textContent = prefix + (isFloat ? current.toFixed(1) : Math.round(current)) + suffix;
+
+            if (progress < 1) {
+              requestAnimationFrame(updateNumber);
+            }
+          }
+          requestAnimationFrame(updateNumber);
+        });
+      }
+
+      // 5. Hiệu ứng Mode 4: Giải mã chữ Digital Scramble
+      function runScrambleTitle(container) {
+        const titleEl = container.querySelector('.section-title');
+        if (!titleEl) return;
+        const originalHTML = titleEl.innerHTML;
+        const chars = '01#%&@*?+/><~^';
+        let iteration = 0;
+        const maxIter = 8;
+
+        const interval = setInterval(() => {
+          iteration++;
+          if (iteration >= maxIter) {
+            clearInterval(interval);
+            titleEl.innerHTML = originalHTML;
+          }
+        }, 35);
+      }
+
+      // 6. Toast
+      let toastTimer = null;
+      window.showToast = function (msg) {
+        const toast = document.getElementById('lab-toast');
+        const msgEl = document.getElementById('toast-msg');
+        if (!toast || !msgEl) return;
+        msgEl.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+      };
+
+      // 7. Mouse trail
+      function initMaritimeTrail() {
+        const DOT_COUNT = 12;
+        const BASE_SIZE = 14;
+        const HEAD_LERP_BASE = 0.75;
+        const TAIL_LERP_BASE = 0.35;
+        const container = document.getElementById('maritime-trail-container');
+        if (!container) return;
+
+        let hasMoved = false;
+        let targetX = window.innerWidth / 2;
+        let targetY = window.innerHeight / 2;
+        let orbitAngle = 0;
+        let lastTime = 0;
+        const dots = [];
+
+        container.innerHTML = '';
+        for (let i = 0; i < DOT_COUNT; i++) {
+          const el = document.createElement('div');
+          el.className = 'maritime-trail-dot';
+          const scale = 1.0 - (i / (DOT_COUNT - 1)) * 0.55;
+          const opacity = 0.95 - (i / (DOT_COUNT - 1)) * 0.75;
+          el.style.opacity = opacity.toFixed(3);
+          container.appendChild(el);
+          dots.push({ el, x: targetX, y: targetY, scale: parseFloat(scale.toFixed(3)) });
+        }
+
+        function loop(now) {
+          if (!lastTime) lastTime = now;
+          const elapsed = Math.min(now - lastTime, 64);
+          lastTime = now;
+          const dtRatio = elapsed / 16.67;
+
+          const headFactor = Math.min(1 - Math.pow(1 - HEAD_LERP_BASE, dtRatio), 0.96);
+          const tailFactor = Math.min(1 - Math.pow(1 - TAIL_LERP_BASE, dtRatio), 0.88);
+
+          if (!hasMoved) {
+            orbitAngle += 0.022 * dtRatio;
+            const cx = window.innerWidth / 2;
+            const cy = window.innerHeight / 2;
+            const rx = Math.min(window.innerWidth * 0.24, 150);
+            const ry = Math.min(window.innerHeight * 0.17, 95);
+            targetX = cx + Math.cos(orbitAngle) * rx;
+            targetY = cy + Math.sin(orbitAngle) * ry;
+          }
+
+          if (dots.length > 0) {
+            dots[0].x += (targetX - dots[0].x) * headFactor;
+            dots[0].y += (targetY - dots[0].y) * headFactor;
+
+            for (let i = 1; i < DOT_COUNT; i++) {
+              dots[i].x += (dots[i - 1].x - dots[i].x) * tailFactor;
+              dots[i].y += (dots[i - 1].y - dots[i].y) * tailFactor;
+            }
+
+            for (let i = 0; i < DOT_COUNT; i++) {
+              const d = dots[i];
+              const px = (d.x - BASE_SIZE / 2).toFixed(1);
+              const py = (d.y - BASE_SIZE / 2).toFixed(1);
+              d.el.style.transform = `translate3d(${px}px, ${py}px, 0) scale(${d.scale})`;
+            }
+          }
+          requestAnimationFrame(loop);
+        }
+
+        requestAnimationFrame(loop);
+
+        window.addEventListener('mousemove', (e) => {
+          targetX = e.clientX;
+          targetY = e.clientY;
+          hasMoved = true;
+        }, { passive: true });
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        initMaritimeTrail();
+      });
+
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Magnetic Dot Trail</title>
+  <style>
+    /* ==========================================================
+       DESIGN TOKENS:
+       Page: #08080d
+       Dots: #7c6cff
+       Hint: #8a8a99
+       ========================================================== */
+    :root {
+      --color-page: #08080d;
+      --color-dot: #7c6cff;
+      --color-hint: #8a8a99;
+      --color-heading: #f0f0f8;
+      --color-card: rgba(124, 108, 255, 0.06);
+      --color-border: rgba(124, 108, 255, 0.18);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--color-page);
+      color: var(--color-hint);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      overflow-x: hidden;
+      overflow-y: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Container for the magnetic trail */
+    #trail-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      overflow: hidden;
+    }
+
+    /* 14px base circle for each dot */
+    .trail-dot {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background-color: var(--color-dot);
+      pointer-events: none;
+      will-change: transform, opacity;
+      transform-origin: center center;
+    }
+
+    /* Subtle glow on lead dots */
+    .trail-dot:nth-child(-n+4) {
+      box-shadow: 0 0 12px rgba(124, 108, 255, 0.5);
+    }
+
+    /* Centered content layout: responsive and readable at 390px */
+    .content-wrap {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      width: 100%;
+      max-width: 580px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+      background: var(--color-card);
+      border: 1px solid var(--color-border);
+      color: var(--color-dot);
+      margin-bottom: 1.25rem;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--color-dot);
+      box-shadow: 0 0 6px var(--color-dot);
+    }
+
+    .title {
+      font-size: clamp(1.75rem, 5vw, 2.5rem);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--color-heading);
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hint-text {
+      font-size: clamp(0.9rem, 2.8vw, 1.05rem);
+      line-height: 1.6;
+      color: var(--color-hint);
+      max-width: 420px;
+      margin: 0 auto 1.75rem;
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .spec-card {
+      background: var(--color-card);
+      border: 1px solid var(--color-border);
+      border-radius: 10px;
+      padding: 0.75rem 0.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .spec-val {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--color-heading);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .spec-lbl {
+      font-size: 0.7rem;
+      color: var(--color-hint);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Motion preference override */
+    @media (prefers-reduced-motion: reduce) {
+      .trail-dot {
+        transition: none !important;
+        animation: none !important;
+      }
+      .badge-dot {
+        box-shadow: none;
+      }
+    }
+
+    /* Ultra-small screen support (< 390px) */
+    @media (max-width: 389px) {
+      .specs-grid {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+      }
+      .spec-card {
+        padding: 0.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background magnetic dot trail (12 dots) -->
+  <div id="trail-container" aria-hidden="true"></div>
+
+  <!-- Foreground presentation content -->
+  <main class="content-wrap">
+    <div class="badge">
+      <span class="badge-dot"></span>
+      Interactive Pointer Physics
+    </div>
+    <h1 class="title">Magnetic Dot Trail</h1>
+    <p class="hint-text" id="status-hint">
+      Move your pointer or touch to lead the trail. Idle mode circles automatically.
+    </p>
+
+    <div class="specs-grid" aria-label="Motion specifications">
+      <div class="spec-card">
+        <span class="spec-val">12</span>
+        <span class="spec-lbl">Dots</span>
+      </div>
+      <div class="spec-card">
+        <span class="spec-val">0.35</span>
+        <span class="spec-lbl">Lerp Factor</span>
+      </div>
+      <div class="spec-card">
+        <span class="spec-val">~180ms</span>
+        <span class="spec-lbl">Visual Lag</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const DOT_COUNT = 12;
+      const BASE_SIZE = 14;      // 14px circle
+      const LERP_FACTOR = 0.35;  // 35% per frame
+      const COLOR_DOT = '#7c6cff';
+
+      const container = document.getElementById('trail-container');
+      const hint = document.getElementById('status-hint');
+
+      // State
+      let hasUserMoved = false;
+      let targetX = window.innerWidth / 2;
+      let targetY = window.innerHeight / 2;
+      let orbitAngle = 0;
+      let rafId = null;
+
+      // Create 12 dot objects
+      // Each later dot is slightly smaller and more transparent
+      const dots = [];
+
+      for (let i = 0; i < DOT_COUNT; i++) {
+        const el = document.createElement('div');
+        el.className = 'trail-dot';
+
+        // Scale decreases from 1.0 (head) to 0.45 (tail)
+        const scale = 1.0 - (i / (DOT_COUNT - 1)) * 0.55;
+
+        // Opacity decreases from 1.0 (head) to 0.20 (tail)
+        const opacity = 1.0 - (i / (DOT_COUNT - 1)) * 0.80;
+
+        el.style.opacity = opacity.toFixed(3);
+
+        container.appendChild(el);
+
+        dots.push({
+          el,
+          x: targetX,
+          y: targetY,
+          scale: parseFloat(scale.toFixed(3)),
+          opacity: parseFloat(opacity.toFixed(3))
+        });
+      }
+
+      // Respect prefers-reduced-motion
+      const prefersReducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      function renderStaticFrame() {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+
+        // Display a static, readable decorative arc near the badge
+        const centerX = window.innerWidth / 2;
+        const centerY = window.innerHeight / 2 - 130;
+        const radius = Math.min(window.innerWidth * 0.28, 120);
+
+        dots.forEach((dot, idx) => {
+          const angle = (idx / DOT_COUNT) * Math.PI * 1.5 - Math.PI * 0.75;
+          const x = centerX + Math.cos(angle) * radius;
+          const y = centerY + Math.sin(angle) * (radius * 0.5);
+          dot.x = x;
+          dot.y = y;
+          dot.el.style.transform = `translate3d(${x - BASE_SIZE / 2}px, ${y - BASE_SIZE / 2}px, 0) scale(${dot.scale})`;
+        });
+
+        if (hint) {
+          hint.textContent = 'Reduced motion preferred: static layout active.';
+        }
+      }
+
+      // Animation loop
+      function loop(timestamp) {
+        // Idle state: slow circular orbit around center of screen
+        if (!hasUserMoved) {
+          orbitAngle += 0.022;
+          const cx = window.innerWidth / 2;
+          const cy = window.innerHeight / 2;
+          const rx = Math.min(window.innerWidth * 0.22, 130);
+          const ry = Math.min(window.innerHeight * 0.16, 85);
+          targetX = cx + Math.cos(orbitAngle) * rx;
+          targetY = cy + Math.sin(orbitAngle) * ry;
+        }
+
+        // Head dot lerps toward target
+        dots[0].x += (targetX - dots[0].x) * LERP_FACTOR;
+        dots[0].y += (targetY - dots[0].y) * LERP_FACTOR;
+
+        // Each subsequent dot lerps 35% toward the previous dot
+        for (let i = 1; i < DOT_COUNT; i++) {
+          dots[i].x += (dots[i - 1].x - dots[i].x) * LERP_FACTOR;
+          dots[i].y += (dots[i - 1].y - dots[i].y) * LERP_FACTOR;
+        }
+
+        // Apply GPU-accelerated transforms
+        for (let i = 0; i < DOT_COUNT; i++) {
+          const d = dots[i];
+          const px = (d.x - BASE_SIZE / 2).toFixed(2);
+          const py = (d.y - BASE_SIZE / 2).toFixed(2);
+          d.el.style.transform = `translate3d(${px}px, ${py}px, 0) scale(${d.scale})`;
+        }
+
+        rafId = requestAnimationFrame(loop);
+      }
+
+      // Pointer event listeners (Mouse & Touch)
+      function updatePointer(x, y) {
+        targetX = x;
+        targetY = y;
+        if (!hasUserMoved) {
+          hasUserMoved = true;
+          if (hint) {
+            hint.textContent = 'Magnetic trail locked to active pointer.';
+          }
+        }
+      }
+
+      window.addEventListener('mousemove', (e) => {
+        updatePointer(e.clientX, e.clientY);
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches.length > 0) {
+          updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length > 0) {
+          updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      // Handle window resize
+      window.addEventListener('resize', () => {
+        if (!hasUserMoved) {
+          targetX = window.innerWidth / 2;
+          targetY = window.innerHeight / 2;
+        }
+        if (prefersReducedQuery.matches) {
+          renderStaticFrame();
+        }
+      }, { passive: true });
+
+      // Handle prefers-reduced-motion changes dynamically
+      function handleMotionPreference(e) {
+        if (e.matches) {
+          renderStaticFrame();
+        } else {
+          if (!rafId) {
+            rafId = requestAnimationFrame(loop);
+          }
+        }
+      }
+
+      if (prefersReducedQuery.addEventListener) {
+        prefersReducedQuery.addEventListener('change', handleMotionPreference);
+      } else if (prefersReducedQuery.addListener) {
+        prefersReducedQuery.addListener(handleMotionPreference);
+      }
+
+      // Initialize
+      if (prefersReducedQuery.matches) {
+        renderStaticFrame();
+      } else {
+        rafId = requestAnimationFrame(loop);
+      }
+    })();
+  </script>
+</body>
+</html>
+

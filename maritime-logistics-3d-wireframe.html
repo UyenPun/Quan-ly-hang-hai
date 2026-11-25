@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Isometric Wireframe – Maritime Shipping Logistics Process (FCL Flow)</title>
+
+  <!-- Google Fonts Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Three.js r128 & OrbitControls (Local offline first, CDN fallback) -->
+  <script src="./public/js/three.min.js"></script>
+  <script>
+    if (typeof THREE === 'undefined') {
+      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+    }
+  </script>
+  <script src="./public/js/OrbitControls.js"></script>
+  <script>
+    if (typeof THREE !== 'undefined' && typeof THREE.OrbitControls === 'undefined') {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script>');
+    }
+  </script>
+
+  <style>
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      --bg-space: #0f1117;
+      --bg-panel: rgba(22, 27, 38, 0.88);
+      --border-panel: rgba(255, 255, 255, 0.12);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+
+      /* 3 Palette Zones chuẩn yêu cầu */
+      --color-zone-a: #10b981; /* Teal Green - Inland Warehouse */
+      --color-zone-b: #f97316; /* Coral Orange - Seaport Terminal */
+      --color-zone-c: #94a3b8; /* Gray Dashed - Supporting Documents */
+      --color-highway: #38bdf8; /* Cyan Blue - Transportation Route */
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-space);
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      user-select: none;
+    }
+
+    #webgl-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* ========================================================
+       HUD OVERLAY (KIẾN TRÚC KỸ THUẬT & ĐIỀU KHIỂN TƯƠNG TÁC)
+       ======================================================== */
+    .hud-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.25rem 1.5rem;
+    }
+
+    .interactive-element {
+      pointer-events: auto;
+    }
+
+    /* Top Bar */
+    .hud-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1.5rem;
+    }
+
+    .title-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 12px;
+      padding: 0.85rem 1.25rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .kicker-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .kicker-badge {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #38bdf8;
+    }
+
+    .kicker-scope-tag {
+      font-family: var(--font-mono);
+      font-size: 0.625rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .main-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+
+    .sub-title {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    /* Legend Box */
+    .legend-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-panel);
+      backdrop-filter: blur(14px);
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+    }
+
+    .dot-zone-a {
+      background: var(--color-zone-a);
+      box-shadow: 0 0 8px var(--color-zone-a);
+    }
+
+    .dot-highway {
+      background: var(--color-highway);
+      box-shadow: 0 0 8px var(--color-highway);
+    }
+
+    .dot-zone-b {
+      background: var(--color-zone-b);
+      box-shadow: 0 0 8px var(--color-zone-b);
+    }
+
+    .dot-zone-c {
+      background: transparent;
+      border: 1px dashed var(--color-zone-c);
+    }
+
+    /* Top Right Controls */
+    .viewpoint-buttons-row {
+      display: flex;
+      gap: 0.4rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-panel);
+      backdrop-filter: blur(14px);
+      padding: 0.35rem;
+      border-radius: 10px;
+    }
+
+    .btn-vp {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-vp:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-vp.active {
+      color: #ffffff;
+      background: #2563eb;
+      border-color: #3b82f6;
+    }
+
+    .btn-vp.btn-reset {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-vp.btn-reset:hover {
+      background: rgba(16, 185, 129, 0.3);
+      color: #ffffff;
+    }
+
+    /* Bottom Control Bar & Stage Details Card */
+    .hud-bottom-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      max-width: 980px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .stage-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-panel);
+      backdrop-filter: blur(14px);
+      border-radius: 14px;
+      padding: 1.15rem 1.45rem;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 1.25rem;
+      align-items: center;
+      transition: border-color 0.25s ease;
+    }
+
+    .stage-badge-large {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(37, 99, 235, 0.2);
+      border: 2px solid #3b82f6;
+      color: #60a5fa;
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+    }
+
+    .stage-content-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .stage-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .stage-zone-tag {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .tag-a {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .tag-b {
+      background: rgba(249, 115, 22, 0.2);
+      color: #fb923c;
+      border: 1px solid rgba(249, 115, 22, 0.3);
+    }
+
+    .tag-h {
+      background: rgba(56, 189, 248, 0.2);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .stage-doc-req {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: #94a3b8;
+    }
+
+    .stage-title-text {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .stage-desc-text {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Stepper Nav Buttons */
+    .stepper-nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-step {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      padding: 0.55rem 0.95rem;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.15s ease;
+    }
+
+    .btn-step:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-play {
+      background: #2563eb;
+      border-color: #3b82f6;
+    }
+
+    .btn-play:hover {
+      background: #1d4ed8;
+    }
+
+    /* Stage Steps Dots Track */
+    .stage-dots-track {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-panel);
+      backdrop-filter: blur(14px);
+      padding: 0.65rem 1rem;
+      border-radius: 12px;
+      gap: 0.35rem;
+    }
+
+    .stage-dot-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+      cursor: pointer;
+      flex: 1;
+      padding: 2px;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .stage-dot-node:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .stage-dot-pip {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      transition: all 0.2s ease;
+    }
+
+    .stage-dot-node.active .stage-dot-pip {
+      background: #3b82f6;
+      border-color: #60a5fa;
+      box-shadow: 0 0 10px #3b82f6;
+      transform: scale(1.3);
+    }
+
+    .stage-dot-node.passed .stage-dot-pip {
+      background: #10b981;
+      border-color: #34d399;
+    }
+
+    .stage-dot-lbl {
+      font-family: var(--font-mono);
+      font-size: 0.625rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stage-dot-node.active .stage-dot-lbl {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    /* Helper notification toast */
+    .helper-tip-badge {
+      position: absolute;
+      bottom: 1.25rem;
+      right: 1.5rem;
+      background: rgba(0, 0, 0, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.6875rem;
+      color: #94a3b8;
+      font-family: var(--font-mono);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Canvas WebGL 3D -->
+  <canvas id="webgl-canvas"></canvas>
+
+  <!-- HUD Interface Layer -->
+  <div class="hud-layer">
+    <!-- Top Bar -->
+    <div class="hud-top-bar">
+      <!-- Left: Title & Architecture Specification -->
+      <div class="title-card interactive-element">
+        <div class="kicker-row">
+          <span class="kicker-badge">3D ISOMETRIC WIREFRAME · EMS PROCESS</span>
+          <span class="kicker-scope-tag">FCL FLOW (PHASE 1)</span>
+        </div>
+        <h1 class="main-title">Mô Hình Chuỗi Logistics Vận Tải Biển Quốc Tế</h1>
+        <p class="sub-title">Kho Nội Địa (Inland) ➔ Vận Tải Đầu Kéo (Highway) ➔ Cảng Biển (Seaport) ➔ Tàu Container (Vessel)</p>
+      </div>
+
+      <!-- Center: Legend of 3 Zones -->
+      <div class="legend-card interactive-element">
+        <div class="legend-item">
+          <span class="legend-dot dot-zone-a"></span>
+          <span>ZONE A: KHO NỘI ĐỊA (TEAL GREEN)</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot dot-highway"></span>
+          <span>VẬN TẢI ĐƯỜNG BỘ: TRUCK CHASSIS</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot dot-zone-b"></span>
+          <span>ZONE B: CẢNG BIỂN & TÀU (CORAL ORANGE)</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot dot-zone-c"></span>
+          <span>ZONE C: CHỨNG TỪ & ĐIỀU KIỆN (GRAY DASHED)</span>
+        </div>
+      </div>
+
+      <!-- Right: Viewport Cameras -->
+      <div class="viewpoint-buttons-row interactive-element">
+        <button type="button" class="btn-vp active" onclick="switchView('iso')">Isometric 35°</button>
+        <button type="button" class="btn-vp" onclick="switchView('warehouse')">Zone A: Kho</button>
+        <button type="button" class="btn-vp" onclick="switchView('transit')">Lộ Trình Xe</button>
+        <button type="button" class="btn-vp" onclick="switchView('port')">Zone B: Cảng & Tàu</button>
+        <button type="button" class="btn-vp" onclick="switchView('top')">Top-down</button>
+        <button type="button" class="btn-vp btn-reset" onclick="switchView('iso', true)" title="Đặt lại góc nhìn toàn cảnh ban đầu">🔄 Khôi Phục Góc Nhìn</button>
+      </div>
+    </div>
+
+    <!-- Bottom: Interactive 12-Stage Stepper & Detailed Technical Card -->
+    <div class="hud-bottom-bar interactive-element">
+      <!-- Stage Info Card -->
+      <div class="stage-card" id="stageCard">
+        <div class="stage-badge-large" id="stageNumberBadge">01</div>
+        <div class="stage-content-info">
+          <div class="stage-meta-row">
+            <span class="stage-zone-tag tag-a" id="stageZoneTag">ZONE A · KHO HÀNG</span>
+            <span class="stage-doc-req" id="stageDocReq">📄 Chứng từ: Shipping Booking · Packing List</span>
+          </div>
+          <h2 class="stage-title-text" id="stageTitle">01. Kiểm đếm & Giám định hàng hóa tại kho</h2>
+          <p class="stage-desc-text" id="stageDesc">
+            Hàng hóa được pallet hóa, lưu trữ tại khu vực xuất hàng của nhà kho. Nhân viên kho và QC tiến hành kiểm tra số lượng, quy cách đóng gói và quét mã vạch SKU trước khi tiến hành đóng vào container.
+          </p>
+        </div>
+        <div class="stepper-nav-actions">
+          <button type="button" class="btn-step" onclick="prevStage()">◀ Trước</button>
+          <button type="button" class="btn-step btn-play" id="btnAutoPlay" onclick="toggleAutoPlay()">▶ Tự động</button>
+          <button type="button" class="btn-step" onclick="nextStage()">Tiếp ▶</button>
+        </div>
+      </div>
+
+      <!-- 12-Steps Clickable Indicator Track -->
+      <div class="stage-dots-track" id="stageDotsTrack">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <div class="helper-tip-badge">
+    🖱️ Chuột trái: Xoay góc nhìn 3D · Chuột phải: Di chuyển · Lăn chuột: Phóng to / Thu nhỏ
+  </div>
+
+  <!-- SCRIPT 3D ENGINE (THREE.JS WIREFRAME ARCHITECTURE) -->
+  <script>
+    // ========================================================
+    // 1. DATA: 12 CÔNG ĐOẠN FCL MARITIME SHIPPING LOGISTICS
+    // ========================================================
+    const STAGES = [
+      {
+        id: 1,
+        code: '01',
+        zone: 'ZONE A · KHO HÀNG',
+        zoneClass: 'tag-a',
+        doc: 'Shipping Booking Confirmation · Packing List',
+        title: '01. Kiểm đếm & Giám định hàng hóa tại kho',
+        desc: 'Hàng hóa được pallet hóa và kiểm định tại khu lưu kho nội địa. Nhân viên kiểm kê quét barcode, đối soát số lượng kiện theo Packing List trước khi xuất hàng ra cửa dock.',
+        camPos: { x: -35, y: 35, z: 45 },
+        targetPos: { x: -30, y: 4, z: 0 },
+        markerCoord: { x: -36, y: 3, z: 6 }
+      },
+      {
+        id: 2,
+        code: '02',
+        zone: 'ZONE A · KHO HÀNG',
+        zoneClass: 'tag-a',
+        doc: 'Container Release Order (Lệnh cấp vỏ container)',
+        title: '02. Đóng hàng vào container (Stuffing)',
+        desc: 'Xe nâng (Forklift) lấy hàng từ sàn kho đưa qua sàn nâng tự động (Dock Leveler) vào thùng container 20ft/40ft. Hàng được chèn lót túi khí (dunnage bag) và giằng buộc dây đai chống xô lệch.',
+        camPos: { x: -28, y: 28, z: 35 },
+        targetPos: { x: -22, y: 4, z: 2 },
+        markerCoord: { x: -23, y: 3, z: 2 }
+      },
+      {
+        id: 3,
+        code: '03',
+        zone: 'ZONE A · KHO HÀNG',
+        zoneClass: 'tag-a',
+        doc: 'Biên bản bàn giao niêm phong (Seal Record)',
+        title: '03. Bấm seal niêm phong chì (Container Sealing)',
+        desc: 'Sau khi đóng đầy đủ hàng, cửa container được đóng chặt và bấm seal chì niêm phong (Bolt Seal chuẩn ISO/PAS 17712). Số seal được ghi nhận chính xác vào biên bản bàn giao.',
+        camPos: { x: -22, y: 22, z: 30 },
+        targetPos: { x: -18, y: 4, z: 2 },
+        markerCoord: { x: -17, y: 3.5, z: 2 }
+      },
+      {
+        id: 4,
+        code: '04',
+        zone: 'ZONE A · BÃI XE',
+        zoneClass: 'tag-h',
+        doc: 'Phiếu giao nhận hàng (Delivery Order)',
+        title: '04. Container lên rơ-moóc xe đầu kéo',
+        desc: 'Container đã niêm phong được cố định chắc chắn trên rơ-moóc xương (Chassis) của xe đầu kéo bằng 4 khóa gù (twistlock) an toàn, chuẩn bị rời kho hướng về cảng biển.',
+        camPos: { x: -18, y: 25, z: 35 },
+        targetPos: { x: -12, y: 3, z: 0 },
+        markerCoord: { x: -13, y: 4, z: 0 }
+      },
+      {
+        id: 5,
+        code: '05',
+        zone: 'LỘ TRÌNH · CAO TỐC',
+        zoneClass: 'tag-h',
+        doc: 'Giấy vận tải đường bộ · GPS Tracking Token',
+        title: '05. Vận tải đường bộ từ kho đến cảng biển',
+        desc: 'Xe đầu kéo vận chuyển container theo hành lang giao thông kết nối đến cảng. Thiết bị định vị GPS giám sát hải trình, vận tốc và trạng thái seal theo thời gian thực.',
+        camPos: { x: 0, y: 30, z: 42 },
+        targetPos: { x: 0, y: 2, z: -5 },
+        markerCoord: { x: 0, y: 2.5, z: -5 }
+      },
+      {
+        id: 6,
+        code: '06',
+        zone: 'ZONE B · CỔNG CẢNG',
+        zoneClass: 'tag-b',
+        doc: 'Lệnh hạ container điện tử (e-EIR) · eCoSys',
+        title: '06. Check-in tại cổng cảng (Port Gate-In)',
+        desc: 'Xe đầu kéo dừng tại làn kiểm tra cổng cảng. Hệ thống camera nhận diện quang học (OCR) quét biển số xe, số container; nhân viên đối soát lệnh hạ e-EIR và cấp phiếu chỉ định vị trí bãi.',
+        camPos: { x: 10, y: 25, z: 30 },
+        targetPos: { x: 14, y: 3, z: -5 },
+        markerCoord: { x: 13, y: 4, z: -5 }
+      },
+      {
+        id: 7,
+        code: '07',
+        zone: 'ZONE B · TRẠM CÂN',
+        zoneClass: 'tag-b',
+        doc: 'Chứng chỉ trọng lượng VGM (SOLAS) · Tờ khai hải quan',
+        title: '07. Cân tải trọng VGM & Soát seal niêm phong',
+        desc: 'Xe đi qua bàn cân điện tử (Weighbridge) xác định tổng trọng lượng thực tế (VGM) theo công ước an toàn SOLAS. Cán bộ cảng vụ kiểm tra tính toàn vẹn của seal chì container.',
+        camPos: { x: 18, y: 24, z: 28 },
+        targetPos: { x: 19, y: 2, z: -5 },
+        markerCoord: { x: 19, y: 2.5, z: -5 }
+      },
+      {
+        id: 8,
+        code: '08',
+        zone: 'ZONE B · BÃI CHỜ HẠ',
+        zoneClass: 'tag-b',
+        doc: 'Phiếu bàn giao thiết bị EIR (Equipment Interchange Receipt)',
+        title: '08. Hạ container xuống bãi bến (Unloading to Yard)',
+        desc: 'Xe đầu kéo di chuyển vào ô bãi (Block) theo toạ độ TOS (Terminal Operating System). Cẩu bánh lốp RTG nâng container ra khỏi rơ-moóc của xe đầu kéo.',
+        camPos: { x: 26, y: 28, z: 32 },
+        targetPos: { x: 26, y: 4, z: -2 },
+        markerCoord: { x: 26, y: 5, z: -2 }
+      },
+      {
+        id: 9,
+        code: '09',
+        zone: 'ZONE B · BÃI CONTAINER',
+        zoneClass: 'tag-b',
+        doc: 'Danh mục vị trí bãi CY (Container Yard Block/Bay/Row/Tier)',
+        title: '09. Tập kết container tại bãi chờ xếp tàu (CY Stacking)',
+        desc: 'Container được xếp chồng ngay ngắn thành từng block bãi chờ tàu. Hệ thống TOS phân bổ vị trí theo cảng đích, trọng lượng và kích cỡ để tối ưu chu kỳ cẩu.',
+        camPos: { x: 34, y: 32, z: 36 },
+        targetPos: { x: 34, y: 6, z: 0 },
+        markerCoord: { x: 34, y: 7, z: 0 }
+      },
+      {
+        id: 10,
+        code: '10',
+        zone: 'ZONE B · CẨU KHUNG RTG',
+        zoneClass: 'tag-b',
+        doc: 'Kế hoạch đảo chuyển bãi (Marshaling Work Order)',
+        title: '10. Cẩu RTG điều phối & cấp container ra cầu tàu',
+        desc: 'Đến giờ làm hàng theo lịch tàu cập bến, cẩu khung RTG gắp container từ các tầng bãi đặt lên xe vận chuyển nội bộ cảng (Terminal Tractor) để đưa ra sát cầu tàu.',
+        camPos: { x: 38, y: 35, z: 34 },
+        targetPos: { x: 36, y: 8, z: -6 },
+        markerCoord: { x: 36, y: 12, z: -6 }
+      },
+      {
+        id: 11,
+        code: '11',
+        zone: 'ZONE B · CẦU BỜ STS',
+        zoneClass: 'tag-b',
+        doc: 'Kế hoạch bốc xếp cầu tàu (Baplie Stowage Instruction)',
+        title: '11. Cẩu giàn bờ STS cẩu container lên tàu',
+        desc: 'Cẩu giàn bờ siêu trọng STS (Ship-to-Shore Crane) dùng ngàm chụp (Spreader) khóa gù tự động 4 góc container, nhấc bổng khỏi rơ-moóc đưa qua mạn tàu mẹ.',
+        camPos: { x: 48, y: 40, z: 30 },
+        targetPos: { x: 45, y: 16, z: 2 },
+        markerCoord: { x: 45, y: 22, z: 2 }
+      },
+      {
+        id: 12,
+        code: '12',
+        zone: 'ZONE B · TÀU CONTAINER',
+        zoneClass: 'tag-b',
+        doc: 'Sơ đồ xếp hàng tàu (Final Stowage Plan) · Vận đơn đường biển (B/L)',
+        title: '12. Cố định container vào hầm & boong tàu an toàn',
+        desc: 'Container được hạ chính xác vào ray hầm hàng (Cell Guides) hoặc xếp tầng trên nắp hầm boong tàu mẹ, khóa giằng chéo bằng thanh lashing rod. Thuyền trưởng ký nhận sơ đồ xếp hàng, tàu sẵn sàng nhổ neo xuất bến.',
+        camPos: { x: 62, y: 35, z: 32 },
+        targetPos: { x: 50, y: 8, z: 0 },
+        markerCoord: { x: 55, y: 14, z: 0 }
+      }
+    ];
+
+    let currentStageIndex = 0;
+    let autoPlayTimer = null;
+    let isAutoPlaying = false;
+
+    // ========================================================
+    // 2. KHỞI TẠO THREE.JS SCENE, ISOMETRIC CAMERA & RENDERER
+    // ========================================================
+    const canvas = document.getElementById('webgl-canvas');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0f1117);
+
+    // Kích thước màn hình
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    // Camera phối cảnh Isometric (Góc nhìn rộng toàn cảnh thấy trọn vẹn từ Kho tới Tàu)
+    const camera = new THREE.PerspectiveCamera(38, width / height, 0.5, 600);
+    camera.position.set(25, 95, 125);
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas: canvas,
+        antialias: false, // Tối ưu hiệu năng, chống stall trên Linux XRDP
+        alpha: false,
+        powerPreference: 'default', // Tương thích cao nhất trên mọi trình duyệt & GPU ảo
+        preserveDrawingBuffer: true,
+        failIfMajorPerformanceCaveat: false
+      });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(1);
+    } catch(err) {
+      console.error("WebGL initialization error:", err);
+    }
+
+    // OrbitControls
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.minPolarAngle = 0.15; // Ngăn camera nhìn thẳng 90 độ xuống trục Y gây LookAt NaN Gimbal Lock
+    controls.maxPolarAngle = Math.PI / 2.05; // Không cho chúi xuống dưới mặt đất
+    controls.minDistance = 15;
+    controls.maxDistance = 250;
+    controls.target.set(15, 6, 0);
+
+    // Ánh sáng kỹ thuật tối giản
+    const ambientLight = new THREE.AmbientLight(0xffffff, 1.0);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.5);
+    dirLight.position.set(40, 80, 50);
+    scene.add(dirLight);
+
+    // ========================================================
+    // 3. VẬT LIỆU WIREFRAME CHUẨN KIẾN TRÚC & MÀU SẮC
+    // ========================================================
+    // Zone A: Teal Green
+    const matTealWire = new THREE.LineBasicMaterial({ color: 0x10b981, linewidth: 1.5 });
+    const matTealFace = new THREE.MeshBasicMaterial({ color: 0x065f46, transparent: true, opacity: 0.35, side: THREE.DoubleSide });
+    const matTealBright = new THREE.LineBasicMaterial({ color: 0x34d399, linewidth: 2 });
+
+    // Zone B: Coral Orange
+    const matCoralWire = new THREE.LineBasicMaterial({ color: 0xf97316, linewidth: 1.5 });
+    const matCoralFace = new THREE.MeshBasicMaterial({ color: 0x9a3412, transparent: true, opacity: 0.35, side: THREE.DoubleSide });
+    const matCoralBright = new THREE.LineBasicMaterial({ color: 0xfb923c, linewidth: 2 });
+
+    // Highway: Cyan Blue
+    const matRoadWire = new THREE.LineBasicMaterial({ color: 0x38bdf8, linewidth: 1.5 });
+    const matRoadFace = new THREE.MeshBasicMaterial({ color: 0x075985, transparent: true, opacity: 0.45, side: THREE.DoubleSide });
+
+    // Zone C: Supporting Gray Dashed
+    const matGrayDashed = new THREE.LineDashedMaterial({
+      color: 0x94a3b8,
+      dashSize: 0.6,
+      gapSize: 0.35,
+      linewidth: 1
+    });
+    const matGrayFace = new THREE.MeshBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.45, side: THREE.DoubleSide });
+
+    // Helper tạo khối Wireframe với mặt mờ bán trong suốt
+    function createWireBox(w, h, d, wireMat, faceMat) {
+      const group = new THREE.Group();
+      const geom = new THREE.BoxGeometry(w, h, d);
+      
+      if (faceMat) {
+        const mesh = new THREE.Mesh(geom, faceMat);
+        group.add(mesh);
+      }
+
+      const edges = new THREE.EdgesGeometry(geom);
+      const wire = new THREE.LineSegments(edges, wireMat);
+      group.add(wire);
+
+      return group;
+    }
+
+    // ========================================================
+    // 4. LƯỚI ĐỊA HÌNH & MẶT ĐẤT ISOMETRIC GRID
+    // ========================================================
+    // Lưới grid kiến trúc nền kỹ thuật (rõ nét, tương phản cao)
+    const gridHelper = new THREE.GridHelper(180, 90, 0x334155, 0x1e293b);
+    gridHelper.position.y = -0.05;
+    scene.add(gridHelper);
+
+    // Mặt nước biển bên phải (Dưới tàu và cầu cảng)
+    const waterGeom = new THREE.PlaneGeometry(60, 90);
+    const waterFaceMat = new THREE.MeshBasicMaterial({ color: 0x0a1c2e, transparent: true, opacity: 0.65 });
+    const waterPlane = new THREE.Mesh(waterGeom, waterFaceMat);
+    waterPlane.rotation.x = -Math.PI / 2;
+    waterPlane.position.set(55, -0.02, 0);
+    scene.add(waterPlane);
+
+    const waterWire = new THREE.GridHelper(60, 30, 0x0284c7, 0x0c4a6e);
+    waterWire.position.set(55, -0.01, 0);
+    scene.add(waterWire);
+
+    // ========================================================
+    // 5. ZONE A: KHO NỘI ĐỊA (INLAND WAREHOUSE - TEAL GREEN)
+    // ========================================================
+    const zoneAGroup = new THREE.Group();
+    scene.add(zoneAGroup);
+
+    // Sàn bãi kho nội địa
+    const whApron = createWireBox(36, 0.4, 46, matTealWire, matTealFace);
+    whApron.position.set(-30, 0.2, 0);
+    zoneAGroup.add(whApron);
+
+    // Nhà kho chính (Warehouse Building)
+    const whBuilding = new THREE.Group();
+    const whBody = createWireBox(22, 10, 26, matTealWire, matTealFace);
+    whBody.position.set(0, 5, 0);
+    whBuilding.add(whBody);
+
+    // Mái chữ A (Gabled Roof Wireframe)
+    const roofGeom = new THREE.ConeGeometry(17, 4, 4);
+    const roofEdges = new THREE.EdgesGeometry(roofGeom);
+    const roofWire = new THREE.LineSegments(roofEdges, matTealBright);
+    roofWire.rotation.y = Math.PI / 4;
+    roofWire.position.set(0, 12, 0);
+    roofWire.scale.set(1.1, 0.8, 1.4);
+    whBuilding.add(roofWire);
+
+    // 3 Cửa xuất hàng (Dock Loading Bays) & Sàn nâng
+    for (let i = -1; i <= 1; i++) {
+      const bay = createWireBox(1.5, 5, 4.5, matTealWire, matTealFace);
+      bay.position.set(11, 2.5, i * 7);
+      whBuilding.add(bay);
+
+      // Cầu dốc dock leveler
+      const ramp = createWireBox(4, 0.4, 4, matTealWire, matTealFace);
+      ramp.position.set(13.5, 1.2, i * 7);
+      ramp.rotation.z = -0.15;
+      whBuilding.add(ramp);
+    }
+    whBuilding.position.set(-32, 0.4, 0);
+    zoneAGroup.add(whBuilding);
+
+    // Hàng hóa & Pallet kiện hàng (Pallet Stacks)
+    function createPalletStack(x, z, tiers = 2) {
+      const pGroup = new THREE.Group();
+      for (let t = 0; t < tiers; t++) {
+        const pallet = createWireBox(2.2, 0.3, 2.2, matTealWire, null);
+        pallet.position.y = t * 1.8 + 0.15;
+        pGroup.add(pallet);
+
+        for (let bx = -0.5; bx <= 0.5; bx += 1) {
+          for (let bz = -0.5; bz <= 0.5; bz += 1) {
+            const box = createWireBox(0.9, 1.2, 0.9, matTealBright, matTealFace);
+            box.position.set(bx * 0.55, t * 1.8 + 0.9, bz * 0.55);
+            pGroup.add(box);
+          }
+        }
+      }
+      pGroup.position.set(x, 0.4, z);
+      return pGroup;
+    }
+
+    // Các cụm pallet trong bãi xuất kho
+    zoneAGroup.add(createPalletStack(-38, -14, 3));
+    zoneAGroup.add(createPalletStack(-34, -14, 2));
+    zoneAGroup.add(createPalletStack(-38, -10, 2));
+    zoneAGroup.add(createPalletStack(-38, 12, 2));
+    zoneAGroup.add(createPalletStack(-34, 12, 3));
+
+    // Xe nâng mini (Wireframe Forklift)
+    function createForklift(x, z, rotY) {
+      const fl = new THREE.Group();
+      // Thân xe
+      const body = createWireBox(2.2, 1.4, 1.4, matTealWire, matTealFace);
+      body.position.y = 0.9;
+      fl.add(body);
+      // Buồng lái & Khung bảo vệ
+      const cage = createWireBox(1.4, 1.8, 1.2, matTealBright, null);
+      cage.position.set(-0.2, 2.2, 0);
+      fl.add(cage);
+      // Cột nâng (Mast) & Càng nâng (Forks)
+      const mast = createWireBox(0.2, 2.8, 1.0, matTealBright, null);
+      mast.position.set(1.2, 1.8, 0);
+      fl.add(mast);
+      const forks = createWireBox(1.2, 0.1, 0.8, matTealBright, null);
+      forks.position.set(1.8, 0.5, 0);
+      fl.add(forks);
+
+      fl.position.set(x, 0.4, z);
+      fl.rotation.y = rotY;
+      return fl;
+    }
+
+    zoneAGroup.add(createForklift(-24, -4, Math.PI / 4));
+    zoneAGroup.add(createForklift(-22, 6, -Math.PI / 3));
+
+    // Khu vực đóng hàng Container (20ft & 40ft Stuffing Area)
+    function createContainer(w, h, d, wireMat, faceMat) {
+      const c = new THREE.Group();
+      const box = createWireBox(w, h, d, wireMat, faceMat);
+      c.add(box);
+
+      // Gân sóng container (Corrugated rib lines)
+      const count = Math.floor(d / 1.2);
+      for (let i = -count / 2; i <= count / 2; i++) {
+        const rib = createWireBox(w + 0.05, h, 0.1, wireMat, null);
+        rib.position.z = i * 1.2;
+        c.add(rib);
+      }
+      return c;
+    }
+
+    // Các vỏ container rỗng chờ đóng hàng tại Zone A
+    const cnt20ftA = createContainer(2.4, 2.6, 6, matTealWire, matTealFace);
+    cnt20ftA.position.set(-22, 1.7, 14);
+    zoneAGroup.add(cnt20ftA);
+
+    const cnt40ftA = createContainer(2.4, 2.6, 12, matTealWire, matTealFace);
+    cnt40ftA.position.set(-26, 1.7, 14);
+    zoneAGroup.add(cnt40ftA);
+
+    const cnt20ftB = createContainer(2.4, 2.6, 6, matTealWire, matTealFace);
+    cnt20ftB.position.set(-22, 4.3, 14);
+    zoneAGroup.add(cnt20ftB);
+
+    // Xe đầu kéo đang đóng hàng tại Dock 1
+    function createTractorTruck(wireMat, faceMat) {
+      const truck = new THREE.Group();
+      // Đầu kéo (Cabin)
+      const cab = createWireBox(2.6, 3.2, 3.8, wireMat, faceMat);
+      cab.position.set(0, 1.9, 5.5);
+      truck.add(cab);
+      // Rơ-moóc xương (Chassis)
+      const chassis = createWireBox(2.4, 0.6, 13, wireMat, faceMat);
+      chassis.position.set(0, 0.8, -2);
+      truck.add(chassis);
+      // Bánh xe mô phỏng
+      for (let bz of [-7, -5, 4, 6]) {
+        for (let bx of [-1.2, 1.2]) {
+          const w = createWireBox(0.4, 0.8, 0.8, wireMat, null);
+          w.position.set(bx, 0.4, bz);
+          truck.add(w);
+        }
+      }
+      return truck;
+    }
+
+    const truckLoading = createTractorTruck(matTealWire, matTealFace);
+    truckLoading.position.set(-14, 0.4, 0);
+    truckLoading.rotation.y = -Math.PI / 2;
+    // Đã có container 40ft trên lưng rơ-moóc
+    const loadedBox = createContainer(2.4, 2.6, 12, matTealBright, matTealFace);
+    loadedBox.position.set(0, 2.4, -2);
+    truckLoading.add(loadedBox);
+    zoneAGroup.add(truckLoading);
+
+    // ========================================================
+    // 6. TUYẾN ĐƯỜNG VẬN TẢI NỘI ĐỊA (TRUCK HIGHWAY - CYAN BLUE)
+    // ========================================================
+    const highwayGroup = new THREE.Group();
+    scene.add(highwayGroup);
+
+    // Lòng đường nhựa wireframe nối từ Kho sang Cổng Cảng
+    const roadWidth = 8;
+    const roadPoints = [
+      new THREE.Vector3(-14, 0.1, 0),
+      new THREE.Vector3(-6, 0.1, 0),
+      new THREE.Vector3(0, 0.1, -5),
+      new THREE.Vector3(6, 0.1, -5),
+      new THREE.Vector3(14, 0.1, -5)
+    ];
+    const roadCurve = new THREE.CatmullRomCurve3(roadPoints);
+
+    // Tạo dải mặt đường
+    const roadGeom = new THREE.BufferGeometry();
+    const curvePoints = roadCurve.getPoints(40);
+    const vertices = [];
+    const indices = [];
+
+    for (let i = 0; i < curvePoints.length; i++) {
+      const p = curvePoints[i];
+      vertices.push(p.x, p.y, p.z - roadWidth / 2);
+      vertices.push(p.x, p.y, p.z + roadWidth / 2);
+      if (i < curvePoints.length - 1) {
+        const base = i * 2;
+        indices.push(base, base + 1, base + 2);
+        indices.push(base + 1, base + 3, base + 2);
+      }
+    }
+    roadGeom.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+    roadGeom.setIndex(indices);
+
+    const roadMesh = new THREE.Mesh(roadGeom, matRoadFace);
+    highwayGroup.add(roadMesh);
+
+    // Viền mép đường & vạch tim đường nét đứt
+    const roadLineGeom = new THREE.BufferGeometry().setFromPoints(curvePoints);
+    const centerLine = new THREE.Line(roadLineGeom, matRoadWire);
+    centerLine.position.y += 0.05;
+    highwayGroup.add(centerLine);
+
+    // Xe đầu kéo đang lưu thông trên đường (In Transit)
+    const truckTransit = createTractorTruck(matRoadWire, matRoadFace);
+    truckTransit.position.set(-1, 0.15, -4.5);
+    truckTransit.rotation.y = -Math.PI / 2.3;
+    const transitContainer = createContainer(2.4, 2.6, 12, matRoadWire, matRoadFace);
+    transitContainer.position.set(0, 2.4, -2);
+    truckTransit.add(transitContainer);
+    highwayGroup.add(truckTransit);
+
+    // ========================================================
+    // 7. ZONE B: CẢNG BIỂN & TÀU HÀNG (SEAPORT TERMINAL - CORAL ORANGE)
+    // ========================================================
+    const zoneBGroup = new THREE.Group();
+    scene.add(zoneBGroup);
+
+    // Sàn bãi cảng biển & Cầu tàu (Port Apron)
+    const portApron = createWireBox(36, 0.4, 56, matCoralWire, matCoralFace);
+    portApron.position.set(28, 0.2, 0);
+    zoneBGroup.add(portApron);
+
+    // Cổng kiểm soát ra vào cảng (Port Gate - 3 Inspection Lanes)
+    const portGate = new THREE.Group();
+    const gateCanopy = createWireBox(4, 1.2, 16, matCoralBright, matCoralFace);
+    gateCanopy.position.set(0, 6, 0);
+    portGate.add(gateCanopy);
+
+    // 4 Trụ cổng phân 3 làn
+    for (let lane = -1.5; lane <= 1.5; lane += 1) {
+      const pillar = createWireBox(1.5, 6, 1.2, matCoralWire, matCoralFace);
+      pillar.position.set(0, 3, lane * 4.5);
+      portGate.add(pillar);
+      // Cần chắn barrier
+      const barrier = createWireBox(0.2, 0.2, 3.2, matCoralBright, null);
+      barrier.position.set(1, 1.2, lane * 4.5 + 1.8);
+      portGate.add(barrier);
+    }
+    portGate.position.set(13, 0.4, -5);
+    zoneBGroup.add(portGate);
+
+    // Trạm cân điện tử (Weighbridge Station - Stage 07)
+    const weighScale = createWireBox(4, 0.2, 14, matCoralBright, matCoralFace);
+    weighScale.position.set(19, 0.35, -5);
+    zoneBGroup.add(weighScale);
+    const weighHut = createWireBox(2.5, 3.2, 3, matCoralWire, matCoralFace);
+    weighHut.position.set(19, 1.8, -14);
+    zoneBGroup.add(weighHut);
+
+    // Bãi Container tập kết (Container Yard Blocks)
+    function createContainerBlock(startX, startZ, rows, bays, tiers) {
+      const blk = new THREE.Group();
+      for (let r = 0; r < rows; r++) {
+        for (let b = 0; b < bays; b++) {
+          for (let t = 0; t < tiers; t++) {
+            const is40ft = b % 2 === 0;
+            const len = is40ft ? 12 : 6;
+            const cnt = createContainer(2.4, 2.6, len, matCoralWire, matCoralFace);
+            cnt.position.set(
+              r * 2.8,
+              t * 2.6 + 1.3,
+              b * (is40ft ? 6.5 : 3.5)
+            );
+            blk.add(cnt);
+          }
+        }
+      }
+      blk.position.set(startX, 0.4, startZ);
+      return blk;
+    }
+
+    // Các block container bãi chờ xuất khẩu
+    zoneBGroup.add(createContainerBlock(24, 6, 3, 2, 3));
+    zoneBGroup.add(createContainerBlock(33, 6, 3, 2, 2));
+    zoneBGroup.add(createContainerBlock(24, -18, 3, 2, 2));
+
+    // Cẩu khung bánh lốp RTG (Rubber-Tired Gantry Crane)
+    function createRTGCrane(x, z) {
+      const rtg = new THREE.Group();
+      // 4 chân cẩu
+      const legHeight = 16;
+      const legDistX = 9;
+      const legDistZ = 14;
+      for (let lx of [-legDistX / 2, legDistX / 2]) {
+        for (let lz of [-legDistZ / 2, legDistZ / 2]) {
+          const leg = createWireBox(0.8, legHeight, 0.8, matCoralWire, matCoralFace);
+          leg.position.set(lx, legHeight / 2, lz);
+          rtg.add(leg);
+          // Cụm bánh lốp kép
+          const wheel = createWireBox(1.2, 1.4, 1.6, matCoralBright, null);
+          wheel.position.set(lx, 0.7, lz);
+          rtg.add(wheel);
+        }
+      }
+      // Dầm chính trên đỉnh (Top Beams)
+      const topBeam1 = createWireBox(legDistX + 2, 1.2, 1.2, matCoralBright, matCoralFace);
+      topBeam1.position.set(0, legHeight + 0.6, -legDistZ / 2);
+      rtg.add(topBeam1);
+      const topBeam2 = createWireBox(legDistX + 2, 1.2, 1.2, matCoralBright, matCoralFace);
+      topBeam2.position.set(0, legHeight + 0.6, legDistZ / 2);
+      rtg.add(topBeam2);
+
+      // Xe con & Ngàm gắp container (Trolley & Spreader)
+      const trolley = createWireBox(3, 1, 4, matCoralBright, null);
+      trolley.position.set(0, legHeight - 0.2, 0);
+      rtg.add(trolley);
+      const spreader = createWireBox(2.4, 0.5, 12, matCoralBright, matCoralFace);
+      spreader.position.set(0, 9, 0);
+      rtg.add(spreader);
+
+      // Cáp cẩu
+      for (let cx of [-1, 1]) {
+        for (let cz of [-5, 5]) {
+          const cableGeom = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(cx, legHeight - 0.2, cz),
+            new THREE.Vector3(cx, 9.2, cz)
+          ]);
+          rtg.add(new THREE.Line(cableGeom, matCoralWire));
+        }
+      }
+
+      rtg.position.set(x, 0.4, z);
+      return rtg;
+    }
+
+    zoneBGroup.add(createRTGCrane(27, -9));
+
+    // Cẩu giàn bờ STS (Ship-to-Shore Gantry Crane)
+    function createSTSCrane(x, z) {
+      const sts = new THREE.Group();
+      // Chân đế cổng chữ A (Portal legs)
+      const pLeg1 = createWireBox(1.8, 26, 1.8, matCoralWire, matCoralFace);
+      pLeg1.position.set(-6, 13, -6);
+      sts.add(pLeg1);
+      const pLeg2 = createWireBox(1.8, 26, 1.8, matCoralWire, matCoralFace);
+      pLeg2.position.set(-6, 13, 6);
+      sts.add(pLeg2);
+      const pLeg3 = createWireBox(1.8, 26, 1.8, matCoralWire, matCoralFace);
+      pLeg3.position.set(6, 13, -6);
+      sts.add(pLeg3);
+      const pLeg4 = createWireBox(1.8, 26, 1.8, matCoralWire, matCoralFace);
+      pLeg4.position.set(6, 13, 6);
+      sts.add(pLeg4);
+
+      // Tháp chữ A trên đỉnh
+      const aTower = createWireBox(12, 14, 10, matCoralWire, null);
+      aTower.position.set(0, 32, 0);
+      sts.add(aTower);
+
+      // Cần cẩu vươn qua mạn tàu (Outreach Boom)
+      const boom = createWireBox(36, 2.2, 3.2, matCoralBright, matCoralFace);
+      boom.position.set(10, 26, 0);
+      sts.add(boom);
+
+      // Spreader cẩu hạ container lên tàu
+      const spreader = createWireBox(2.4, 0.6, 12, matCoralBright, matCoralFace);
+      spreader.position.set(18, 16, 0);
+      sts.add(spreader);
+
+      // Dây cáp cẩu vươn
+      for (let cx of [17, 19]) {
+        for (let cz of [-5, 5]) {
+          const cableGeom = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(cx, 25, cz),
+            new THREE.Vector3(cx, 16.3, cz)
+          ]);
+          sts.add(new THREE.Line(cableGeom, matCoralWire));
+        }
+      }
+
+      sts.position.set(x, 0.4, z);
+      return sts;
+    }
+
+    zoneBGroup.add(createSTSCrane(42, 2));
+
+    // Tàu chở hàng Container cỡ lớn (Cargo Container Vessel)
+    function createCargoVessel(x, z) {
+      const ship = new THREE.Group();
+      // Thân tàu chính (Hull Wireframe)
+      const hullLen = 54;
+      const hullBeam = 14;
+      const hullDepth = 9;
+
+      const hullBody = createWireBox(hullBeam, hullDepth, hullLen, matCoralWire, matCoralFace);
+      hullBody.position.set(0, hullDepth / 2 - 2, 0);
+      ship.add(hullBody);
+
+      // Mũi tàu vuốt nhọn (Bow Section)
+      const bow = createWireBox(hullBeam * 0.7, hullDepth, 12, matCoralWire, matCoralFace);
+      bow.position.set(0, hullDepth / 2 - 2, hullLen / 2 + 5);
+      ship.add(bow);
+
+      // Ca bin điều khiển & Đài chỉ huy ở đuôi tàu (Superstructure Bridge)
+      const bridge = createWireBox(hullBeam * 0.85, 12, 8, matCoralWire, matCoralFace);
+      bridge.position.set(0, hullDepth + 4, -hullLen / 2 + 8);
+      ship.add(bridge);
+
+      // Cột radar & Ống khói
+      const funnel = createWireBox(2.5, 6, 3.5, matCoralBright, matCoralFace);
+      funnel.position.set(0, hullDepth + 11, -hullLen / 2 + 4);
+      ship.add(funnel);
+
+      // Các tầng container xếp trên boong tàu theo Sơ đồ Stowage Plan (Stage 12)
+      for (let bx of [-3.2, 0, 3.2]) {
+        for (let bz = -12; bz <= 22; bz += 6.5) {
+          const stackHeight = Math.floor(Math.random() * 2) + 2;
+          for (let ty = 0; ty < stackHeight; ty++) {
+            const cntOnShip = createContainer(2.4, 2.6, 6, matCoralBright, matCoralFace);
+            cntOnShip.position.set(bx, hullDepth + ty * 2.6 + 0.5, bz);
+            ship.add(cntOnShip);
+          }
+        }
+      }
+
+      ship.position.set(x, 0, z);
+      return ship;
+    }
+
+    zoneBGroup.add(createCargoVessel(62, 0));
+
+    // ========================================================
+    // 8. ZONE C: CHỨNG TỪ & ĐIỀU KIỆN CẦN (GRAY DASHED PANELS)
+    // ========================================================
+    const zoneCGroup = new THREE.Group();
+    scene.add(zoneCGroup);
+
+    // Helper tạo bảng chứng từ 3D Wireframe nét đứt
+    function createDocBillboard(textTitle, textSubtitle, x, y, z, anchorX, anchorY, anchorZ) {
+      const panelGroup = new THREE.Group();
+
+      // Mặt bảng mờ
+      const pW = 10;
+      const pH = 5.5;
+      const bgGeom = new THREE.PlaneGeometry(pW, pH);
+      const bgMesh = new THREE.Mesh(bgGeom, matGrayFace);
+      panelGroup.add(bgMesh);
+
+      // Viền nét đứt
+      const edgePoints = [
+        new THREE.Vector3(-pW/2, -pH/2, 0.05),
+        new THREE.Vector3(pW/2, -pH/2, 0.05),
+        new THREE.Vector3(pW/2, pH/2, 0.05),
+        new THREE.Vector3(-pW/2, pH/2, 0.05),
+        new THREE.Vector3(-pW/2, -pH/2, 0.05)
+      ];
+      const edgeGeom = new THREE.BufferGeometry().setFromPoints(edgePoints);
+      const edgeLine = new THREE.Line(edgeGeom, matGrayDashed);
+      edgeLine.computeLineDistances();
+      panelGroup.add(edgeLine);
+
+      // Canvas vẽ text kỹ thuật sắc nét
+      const textCanvas = document.createElement('canvas');
+      textCanvas.width = 512;
+      textCanvas.height = 280;
+      const ctx = textCanvas.getContext('2d');
+
+      // Vẽ nền & Text
+      ctx.fillStyle = 'rgba(22, 27, 38, 0.95)';
+      ctx.fillRect(0, 0, 512, 280);
+
+      // Icon biểu trưng tài liệu
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(30, 30, 48, 60);
+      ctx.beginPath();
+      ctx.moveTo(42, 50); ctx.lineTo(66, 50);
+      ctx.moveTo(42, 65); ctx.lineTo(66, 65);
+      ctx.stroke();
+
+      // Tiêu đề chứng từ
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 30px "JetBrains Mono", monospace';
+      ctx.fillText(textTitle, 95, 68);
+
+      // Phụ đề giải thích
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '22px "Inter", sans-serif';
+      ctx.fillText(textSubtitle, 30, 140);
+
+      // Kẻ vạch kỹ thuật đáy
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(30, 240);
+      ctx.lineTo(482, 240);
+      ctx.stroke();
+
+      const texture = new THREE.CanvasTexture(textCanvas);
+      const spriteMat = new THREE.MeshBasicMaterial({ map: texture, transparent: true });
+      const spriteMesh = new THREE.Mesh(new THREE.PlaneGeometry(pW - 0.2, pH - 0.2), spriteMat);
+      spriteMesh.position.z = 0.08;
+      panelGroup.add(spriteMesh);
+
+      panelGroup.position.set(x, y, z);
+      panelGroup.rotation.y = -Math.PI / 6;
+
+      // Đường gióng nét đứt kết nối từ bảng tới hiện trường
+      if (anchorX !== undefined) {
+        const leadGeom = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(x, y - pH/2, z),
+          new THREE.Vector3(anchorX, anchorY, anchorZ)
+        ]);
+        const leadLine = new THREE.Line(leadGeom, matGrayDashed);
+        leadLine.computeLineDistances();
+        scene.add(leadLine);
+      }
+
+      return panelGroup;
+    }
+
+    // Các bảng chứng từ theo yêu cầu trong Zone C
+    zoneCGroup.add(createDocBillboard('SHIPPING BOOKING', 'Xác nhận đặt chỗ vỏ cont rỗng', -42, 22, -18, -32, 10, -5));
+    zoneCGroup.add(createDocBillboard('CUSTOMS DECLARATION', 'Tờ khai hải quan điện tử VNACCS', -34, 25, 20, -22, 5, 14));
+    zoneCGroup.add(createDocBillboard('VGM CERTIFICATE', 'Chứng thư trọng lượng SOLAS', -14, 22, 16, -14, 3, 2));
+    zoneCGroup.add(createDocBillboard('ENTRANCE CHECK', 'Soát chứng từ cổng cảng & e-EIR', 12, 20, -20, 13, 6, -5));
+    zoneCGroup.add(createDocBillboard('EIR RECEIPT', 'Biên bản bàn giao vỏ bãi CY', 30, 25, -24, 27, 10, -9));
+    zoneCGroup.add(createDocBillboard('INVOICE & PACKING', 'Hóa đơn thương mại & bảng kê', 46, 26, -22, 45, 18, 0));
+    zoneCGroup.add(createDocBillboard('eCoSys APPOINTMENT', 'Điều độ & Lịch hẹn xe đầu kéo', 8, 16, 20, 13, 2, -5));
+
+    // ========================================================
+    // 9. CÁC BIỂU TƯỢNG ĐÁNH SỐ CÔNG ĐOẠN 01 - 12 (STAGES)
+    // ========================================================
+    const stageMarkersGroup = new THREE.Group();
+    scene.add(stageMarkersGroup);
+
+    const markerMeshes = [];
+
+    STAGES.forEach((st, idx) => {
+      const markerGroup = new THREE.Group();
+
+      // Vòng tròn hào quang phát sáng
+      const ringGeom = new THREE.RingGeometry(1.2, 1.6, 24);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: idx < 4 ? 0x10b981 : (idx === 4 ? 0x38bdf8 : 0xf97316),
+        side: THREE.DoubleSide
+      });
+      const ring = new THREE.Mesh(ringGeom, ringMat);
+      ring.rotation.x = -Math.PI / 2;
+      markerGroup.add(ring);
+
+      // Chữ số tròn Billboard luôn hướng về camera
+      const numCanvas = document.createElement('canvas');
+      numCanvas.width = 128;
+      numCanvas.height = 128;
+      const nCtx = numCanvas.getContext('2d');
+
+      nCtx.fillStyle = idx < 4 ? '#10b981' : (idx === 4 ? '#38bdf8' : '#f97316');
+      nCtx.beginPath();
+      nCtx.arc(64, 64, 56, 0, Math.PI * 2);
+      nCtx.fill();
+
+      nCtx.fillStyle = '#0f172a';
+      nCtx.font = 'bold 58px "JetBrains Mono", monospace';
+      nCtx.textAlign = 'center';
+      nCtx.textBaseline = 'middle';
+      nCtx.fillText(st.code, 64, 64);
+
+      const numTex = new THREE.CanvasTexture(numCanvas);
+      const spriteMat = new THREE.SpriteMaterial({ map: numTex });
+      const sprite = new THREE.Sprite(spriteMat);
+      sprite.scale.set(3, 3, 1);
+      sprite.position.y = 2.5;
+      markerGroup.add(sprite);
+
+      markerGroup.position.set(st.markerCoord.x, st.markerCoord.y, st.markerCoord.z);
+      stageMarkersGroup.add(markerGroup);
+      markerMeshes.push(markerGroup);
+    });
+
+    // Đường luồng logistics nối liền mạch 12 công đoạn (Curved Logistics Flow Path)
+    const flowPoints = STAGES.map(s => new THREE.Vector3(s.markerCoord.x, 0.45, s.markerCoord.z));
+    const flowCurve = new THREE.CatmullRomCurve3(flowPoints);
+    const flowGeom = new THREE.BufferGeometry().setFromPoints(flowCurve.getPoints(140));
+    const flowMat = new THREE.LineDashedMaterial({
+      color: 0x38bdf8,
+      dashSize: 1.2,
+      gapSize: 0.6,
+      linewidth: 2
+    });
+    const flowLine = new THREE.Line(flowGeom, flowMat);
+    flowLine.computeLineDistances();
+    scene.add(flowLine);
+
+    // Các mũi tên chỉ hướng trên luồng di chuyển hàng hóa
+    for (let t = 0.05; t < 0.95; t += 0.08) {
+      const pt = flowCurve.getPoint(t);
+      const tangent = flowCurve.getTangent(t).normalize();
+      const arrowGeom = new THREE.ConeGeometry(0.45, 1.1, 8);
+      const arrowMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+      const arrow = new THREE.Mesh(arrowGeom, arrowMat);
+      arrow.position.set(pt.x, 0.5, pt.z);
+      arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tangent);
+      scene.add(arrow);
+    }
+
+    // ========================================================
+    // 10. HỆ THỐNG ĐIỀU KHIỂN BƯỚC (STEPPER & CAMERA TRANSITION)
+    // ========================================================
+    function renderStageDots() {
+      const track = document.getElementById('stageDotsTrack');
+      track.innerHTML = '';
+      STAGES.forEach((s, idx) => {
+        const dot = document.createElement('div');
+        dot.className = `stage-dot-node ${idx === currentStageIndex ? 'active' : ''} ${idx < currentStageIndex ? 'passed' : ''}`;
+        dot.innerHTML = `
+          <div class="stage-dot-pip"></div>
+          <span class="stage-dot-lbl">${s.code}</span>
+        `;
+        dot.onclick = () => goToStage(idx);
+        track.appendChild(dot);
+      });
+    }
+
+    function updateStageHUD(idx, moveCam = true) {
+      const data = STAGES[idx];
+      document.getElementById('stageNumberBadge').textContent = data.code;
+      document.getElementById('stageTitle').textContent = data.title;
+      document.getElementById('stageDesc').textContent = data.desc;
+      document.getElementById('stageDocReq').textContent = `📄 Chứng từ: ${data.doc}`;
+      
+      const tag = document.getElementById('stageZoneTag');
+      tag.textContent = data.zone;
+      tag.className = `stage-zone-tag ${data.zoneClass}`;
+
+      renderStageDots();
+
+      // Hiệu ứng phóng to đánh dấu Marker đang chọn
+      markerMeshes.forEach((m, mIdx) => {
+        m.scale.setScalar(mIdx === idx ? 1.4 : 1.0);
+      });
+
+      // Di chuyển camera êm ái
+      if (moveCam) {
+        tweenCamera(data.camPos, data.targetPos);
+      }
+    }
+
+    // Camera Tweening mượt mà (chống rung lắc và chống gimbal lock)
+    let isTweening = false;
+    let camTargetPos = null;
+    let controlsTargetPos = null;
+
+    function tweenCamera(newPos, newTarget, instant = false) {
+      if (instant) {
+        camera.position.set(newPos.x, newPos.y, newPos.z);
+        controls.target.set(newTarget.x, newTarget.y, newTarget.z);
+        controls.update();
+        camTargetPos = null;
+        controlsTargetPos = null;
+        isTweening = false;
+      } else {
+        camTargetPos = new THREE.Vector3(newPos.x, newPos.y, newPos.z);
+        controlsTargetPos = new THREE.Vector3(newTarget.x, newTarget.y, newTarget.z);
+        isTweening = true;
+      }
+    }
+
+    function goToStage(idx, instant = false) {
+      currentStageIndex = (idx + STAGES.length) % STAGES.length;
+      updateStageHUD(currentStageIndex, true);
+      if (instant) {
+        const data = STAGES[currentStageIndex];
+        tweenCamera(data.camPos, data.targetPos, true);
+      }
+    }
+
+    function nextStage() {
+      goToStage(currentStageIndex + 1);
+    }
+
+    function prevStage() {
+      goToStage(currentStageIndex - 1);
+    }
+
+    function toggleAutoPlay() {
+      const btn = document.getElementById('btnAutoPlay');
+      if (isAutoPlaying) {
+        clearInterval(autoPlayTimer);
+        isAutoPlaying = false;
+        btn.textContent = '▶ Tự động';
+        btn.classList.remove('btn-pause');
+      } else {
+        isAutoPlaying = true;
+        btn.textContent = '⏸ Tạm dừng';
+        autoPlayTimer = setInterval(nextStage, 3800);
+      }
+    }
+
+    // Góc nhìn Preset Camera
+    function switchView(type, instant = false) {
+      document.querySelectorAll('.btn-vp').forEach(b => b.classList.remove('active'));
+      const activeBtn = Array.from(document.querySelectorAll('.btn-vp')).find(b => {
+        if (type === 'iso' && b.textContent.includes('Isometric')) return true;
+        if (type === 'warehouse' && b.textContent.includes('Kho')) return true;
+        if (type === 'transit' && b.textContent.includes('Lộ Trình')) return true;
+        if (type === 'port' && b.textContent.includes('Cảng')) return true;
+        if (type === 'top' && b.textContent.includes('Top')) return true;
+        return false;
+      });
+      if (activeBtn) activeBtn.classList.add('active');
+
+      if (type === 'iso') {
+        tweenCamera({ x: 25, y: 95, z: 125 }, { x: 15, y: 6, z: 0 }, instant);
+      } else if (type === 'warehouse') {
+        tweenCamera({ x: -28, y: 35, z: 42 }, { x: -26, y: 5, z: 0 }, instant);
+      } else if (type === 'transit') {
+        tweenCamera({ x: 0, y: 32, z: 38 }, { x: 0, y: 3, z: -5 }, instant);
+      } else if (type === 'port') {
+        tweenCamera({ x: 42, y: 44, z: 46 }, { x: 38, y: 8, z: 0 }, instant);
+      } else if (type === 'top') {
+        // Góc nhìn từ trên cao xuống: phải nghiêng nhẹ (z: 22) để không bị vector nhìn song song trục Y gây NaN
+        tweenCamera({ x: 15, y: 110, z: 22 }, { x: 15, y: 0, z: 0 }, instant);
+      }
+    }
+
+    // Gắn vào window để gọi từ script automation & dev tools
+    window.switchView = switchView;
+    window.goToStage = goToStage;
+    window.nextStage = nextStage;
+    window.prevStage = prevStage;
+    window.scene = scene;
+    window.camera = camera;
+    window.controls = controls;
+    window.renderer = renderer;
+
+    // ========================================================
+    // 11. VÒNG LẶP RENDER HOẠT HỌA (ANIMATION LOOP)
+    // ========================================================
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const delta = clock.getDelta();
+      const elapsed = clock.getElapsedTime();
+
+      // Camera nội suy êm ái
+      if (isTweening && camTargetPos && controlsTargetPos) {
+        camera.position.lerp(camTargetPos, 0.08);
+        controls.target.lerp(controlsTargetPos, 0.08);
+
+        // Khi đã đến đủ gần thì nhường hoàn toàn quyền điều khiển lại cho OrbitControls
+        if (camera.position.distanceTo(camTargetPos) < 0.25 && controls.target.distanceTo(controlsTargetPos) < 0.25) {
+          camera.position.copy(camTargetPos);
+          controls.target.copy(controlsTargetPos);
+          isTweening = false;
+          camTargetPos = null;
+          controlsTargetPos = null;
+        }
+      }
+
+      // Cập nhật điều khiển Orbit
+      controls.update();
+
+      // Xoay nhẹ các vòng hào quang số công đoạn
+      markerMeshes.forEach((m, idx) => {
+        if (m.children && m.children[0]) {
+          m.children[0].rotation.z = elapsed * 1.5 + idx;
+        }
+      });
+
+      if (renderer) {
+        renderer.render(scene, camera);
+      }
+    }
+
+    // ========================================================
+    // 12. XỬ LÝ RESPONSIVE RESIZE
+    // ========================================================
+    window.addEventListener('resize', () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      if (renderer) {
+        renderer.setSize(w, h);
+      }
+    });
+
+    // Khởi động giao diện ban đầu (giữ toàn cảnh Isometric 35° bao quát trọn vẹn)
+    renderStageDots();
+    updateStageHUD(0, false);
+    switchView('iso', true);
+    animate();
+  </script>
+</body>
+</html>

@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sóng Biển & Hải Trình Tàu Biển Tự Nhiên (SeaPulse Waves)</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --primary: #2563eb;
+        --teal: #0d9488;
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --foreground: #0f172a;
+        --muted: #64748b;
+        --border: #e2e8f0;
+      }
+
+      [data-theme="dark"] {
+        --bg: #060b14;
+        --surface: #0d1527;
+        --foreground: #f8fafc;
+        --muted: #94a3b8;
+        --border: rgba(255, 255, 255, 0.1);
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+
+      body {
+        font-family: "Inter", system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--foreground);
+        overflow: hidden;
+        user-select: none;
+      }
+
+      /* Toolbar */
+      .wf-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 60px;
+        background: color-mix(in srgb, var(--surface) 90%, transparent);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 1.5rem;
+        z-index: 50;
+      }
+
+      .bar-left {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: var(--foreground);
+      }
+
+      .brand-badge {
+        font-size: 0.65rem;
+        padding: 0.2rem 0.55rem;
+        border-radius: 9999px;
+        background: #0284c7;
+        color: white;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 600;
+      }
+
+      .options-segmented {
+        display: inline-flex;
+        background: color-mix(in srgb, var(--foreground) 6%, transparent);
+        padding: 3px;
+        border-radius: 10px;
+        gap: 4px;
+      }
+
+      .opt-btn {
+        padding: 0.4rem 0.85rem;
+        font-size: 0.8rem;
+        font-weight: 500;
+        border-radius: 7px;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        transition: all 0.15s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+
+      .opt-btn:hover {
+        color: var(--foreground);
+      }
+
+      .opt-btn.active {
+        background: var(--surface);
+        color: var(--foreground);
+        font-weight: 600;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      }
+
+      .rec-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #0284c7;
+      }
+
+      .bar-right {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .btn-tool {
+        padding: 0.4rem 0.75rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--foreground);
+        cursor: pointer;
+      }
+
+      .btn-tool:hover {
+        background: color-mix(in srgb, var(--foreground) 4%, transparent);
+      }
+
+      /* Khung mô tả chi tiết phương án */
+      .concept-card {
+        position: fixed;
+        bottom: 24px;
+        left: 24px;
+        max-width: 500px;
+        padding: 1.25rem 1.5rem;
+        border-radius: 18px;
+        background: color-mix(in srgb, var(--surface) 92%, transparent);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--border);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+        z-index: 40;
+        transition: all 0.3s ease;
+      }
+
+      .concept-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--foreground);
+        margin-bottom: 0.35rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .concept-tag {
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: #0284c7;
+        background: color-mix(in srgb, #0284c7 12%, transparent);
+        padding: 0.15rem 0.5rem;
+        border-radius: 6px;
+      }
+
+      .concept-desc {
+        font-size: 0.8rem;
+        line-height: 1.5;
+        color: var(--muted);
+        margin-bottom: 0.75rem;
+      }
+
+      .concept-pros {
+        font-size: 0.75rem;
+        line-height: 1.5;
+        color: var(--foreground);
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        border-top: 1px dashed var(--border);
+        padding-top: 0.6rem;
+      }
+
+      .pro-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.45rem;
+      }
+
+      .pro-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #16a34a;
+        margin-top: 5px;
+        flex-shrink: 0;
+      }
+
+      /* Canvas Stage */
+      #canvas-container {
+        position: absolute;
+        inset: 0;
+        top: 60px;
+        width: 100%;
+        height: calc(100vh - 60px);
+      }
+
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- 1. TOOLBAR -->
+    <nav class="wf-bar">
+      <div class="bar-left">
+        <div class="brand">
+          <span>⚓ SeaPulse</span>
+          <span class="brand-badge">Ocean Waves Engine v2</span>
+        </div>
+
+        <div class="options-segmented">
+          <button class="opt-btn active" data-plan="a" onclick="switchPlan('a')">
+            <span class="rec-dot"></span>
+            <span>A · Sóng Biển Tự Nhiên Gerstner & Tàu Rẽ Sóng (Đã nâng cấp ⭐)</span>
+          </button>
+          <button class="opt-btn" data-plan="b" onclick="switchPlan('b')">
+            <span>B · Dòng Hải Lưu Luồng Cảng & Radar AIS</span>
+          </button>
+          <button class="opt-btn" data-plan="c" onclick="switchPlan('c')">
+            <span>C · Lưới Đo Đạc Sonar Mesh 3D</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bar-right">
+        <button class="btn-tool" onclick="toggleFoam()">
+          <span id="foam-toggle-text">🌊 Bọt sóng: Bật</span>
+        </button>
+        <button class="btn-tool" onclick="toggleRadar()">
+          <span id="radar-toggle-text">📡 Radar AIS: Bật</span>
+        </button>
+        <button class="btn-tool" onclick="toggleTheme()">
+          <span id="theme-btn-text">🌙 Giao diện Tối</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- 2. KHUNG ĐÁNH GIÁ PHƯƠNG ÁN -->
+    <div class="concept-card">
+      <div class="concept-title">
+        <span id="plan-title">Phương án A · Sóng Biển Gerstner Tự Nhiên</span>
+        <span class="concept-tag" id="plan-tag">Mới nâng cấp ⭐</span>
+      </div>
+      <p class="concept-desc" id="plan-desc">
+        Ứng dụng công thức sóng Gerstner Trochoidal trong hải dương học: đỉnh sóng nhọn tự nhiên, đáy sóng bè rộng. Có viền bọt sóng trắng viền ngọn (Crest Foam), gradient nước sâu đa tầng, bọt rẽ sóng mạn tàu và ánh sáng lấp lánh trên biển.
+      </p>
+      <div class="concept-pros" id="plan-pros">
+        <div class="pro-item"><span class="pro-dot"></span><span><strong>Không còn bị giả:</strong> Đỉnh sóng nhọn, đáy sóng nở rộng như đại dương thật thay vì đường sin đơn điệu.</span></div>
+        <div class="pro-item"><span class="pro-dot"></span><span><strong>Hiệu ứng rẽ sóng chân thực:</strong> Mũi tàu cắt sóng sinh ra bọt nước (Bow wave splash) và vệt xoáy sau đuôi.</span></div>
+        <div class="pro-item"><span class="pro-dot"></span><span><strong>Vật lý nổi thực tế:</strong> Tàu dập dềnh cả trục X, Y và góc nghiêng tiếp tuyến mặt nước.</span></div>
+      </div>
+    </div>
+
+    <!-- 3. CANVAS STAGE -->
+    <div id="canvas-container">
+      <canvas id="stage"></canvas>
+    </div>
+
+    <script>
+      let currentPlan = 'a';
+      let isDark = false;
+      let showRadar = true;
+      let showFoam = true;
+
+      const canvas = document.getElementById('stage');
+      const ctx = canvas.getContext('2d');
+      let width, height;
+      let time = 0;
+      let mouse = { x: -1000, y: -1000, active: false };
+
+      function resize() {
+        width = canvas.parentElement.clientWidth;
+        height = canvas.parentElement.clientHeight;
+        canvas.width = width;
+        canvas.height = height;
+        initPlan();
+      }
+      window.addEventListener('resize', resize);
+
+      canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        mouse.x = e.clientX - rect.left;
+        mouse.y = e.clientY - rect.top;
+        mouse.active = true;
+      });
+      canvas.addEventListener('mouseleave', () => {
+        mouse.active = false;
+      });
+
+      // =======================================================
+      // ENGINE SÓNG GERSTNER TROCHOIDAL NÂNG CẤP (PHƯƠNG ÁN A)
+      // =======================================================
+      
+      // 3 Tầng sóng biển: Xa (sóng lừng êm), Giữa (luồng chính), Gần (sóng cuộn)
+      const gerstnerLayers = [
+        {
+          baseYRatio: 0.42,
+          amplitude: 18,
+          wavelength: 320,
+          speed: 0.015,
+          steepness: 0.55,
+          topColor: 'rgba(56, 189, 248, 0.25)',
+          bottomColor: 'rgba(3, 105, 161, 0.45)',
+          crestColor: 'rgba(255, 255, 255, 0.65)'
+        },
+        {
+          baseYRatio: 0.58,
+          amplitude: 28,
+          wavelength: 420,
+          speed: 0.022,
+          steepness: 0.65,
+          topColor: 'rgba(14, 165, 233, 0.35)',
+          bottomColor: 'rgba(2, 132, 199, 0.65)',
+          crestColor: 'rgba(255, 255, 255, 0.85)'
+        },
+        {
+          baseYRatio: 0.76,
+          amplitude: 36,
+          wavelength: 520,
+          speed: 0.028,
+          steepness: 0.72,
+          topColor: 'rgba(2, 132, 199, 0.55)',
+          bottomColor: 'rgba(15, 23, 42, 0.85)',
+          crestColor: 'rgba(255, 255, 255, 0.95)'
+        }
+      ];
+
+      // Tính toạ độ sóng Gerstner: tạo đỉnh nhọn tự nhiên, đáy rộng
+      function getGerstnerY(x, t, layer) {
+        const k = (Math.PI * 2) / layer.wavelength;
+        const w = layer.speed;
+        const baseY = height * layer.baseYRatio;
+        
+        // Sóng lừng chính (Gerstner primary wave)
+        const phase1 = k * x + t * w;
+        const y1 = Math.cos(phase1) * layer.amplitude;
+
+        // Sóng gió bậc hai (Wind chops harmonic)
+        const phase2 = (k * 2.1) * x - t * (w * 1.3);
+        const y2 = Math.cos(phase2) * (layer.amplitude * 0.25);
+
+        // Gợn lăn tăn thứ ba (Micro ripples)
+        const phase3 = (k * 4.2) * x + t * (w * 0.8);
+        const y3 = Math.sin(phase3) * (layer.amplitude * 0.08);
+
+        // Tác động đẩy của chuột
+        let mouseMod = 0;
+        if (mouse.active) {
+          const dx = mouse.x - x;
+          const dist = Math.abs(dx);
+          if (dist < 180) {
+            mouseMod = Math.cos((dist / 180) * Math.PI * 0.5) * 14;
+          }
+        }
+
+        return baseY - (y1 + y2 + y3) - mouseMod;
+      }
+
+      function getGerstnerSlope(x, t, layer) {
+        const d = 3;
+        const yA = getGerstnerY(x - d, t, layer);
+        const yB = getGerstnerY(x + d, t, layer);
+        return Math.atan2(yB - yA, d * 2);
+      }
+
+      // Hạt bọt sóng biển trôi dạt (Seafoam particles)
+      let foamParticles = [];
+      class FoamParticle {
+        constructor(x, y, layerIndex) {
+          this.x = x;
+          this.y = y;
+          this.layerIndex = layerIndex;
+          this.vx = Math.random() * -0.6 - 0.2;
+          this.vy = (Math.random() - 0.5) * 0.3;
+          this.alpha = Math.random() * 0.8 + 0.3;
+          this.life = Math.random() * 40 + 30;
+          this.maxLife = this.life;
+          this.radius = Math.random() * 2 + 1;
+        }
+        update() {
+          this.x += this.vx;
+          this.y += this.vy;
+          this.life--;
+          this.alpha = (this.life / this.maxLife) * 0.7;
+        }
+        draw(ctx) {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${this.alpha})`;
+          ctx.fill();
+        }
+      }
+
+      // Mô hình tàu biển chân thực (Detailed Vessel Models)
+      class OceanicVessel {
+        constructor(layerIndex, startX, name, type, scale, speed) {
+          this.layerIndex = layerIndex;
+          this.x = startX;
+          this.name = name;
+          this.type = type;
+          this.scale = scale;
+          this.speed = speed;
+          this.pulse = 0;
+          this.sprayParticles = [];
+        }
+
+        update(t) {
+          this.x += this.speed;
+          if (this.x > width + 150) this.x = -150;
+          this.pulse = (this.pulse + 0.6) % 50;
+
+          // Sinh bọt nước rẽ sóng ở mũi tàu (Bow Spray)
+          const layer = gerstnerLayers[this.layerIndex];
+          const y = getGerstnerY(this.x, t, layer);
+          
+          if (Math.random() > 0.4 && showFoam) {
+            this.sprayParticles.push({
+              x: this.x + 35 * this.scale,
+              y: y + 2,
+              vx: (Math.random() - 0.3) * -1.8,
+              vy: (Math.random() - 0.5) * 1.2,
+              alpha: 0.8,
+              radius: Math.random() * 2.2 + 1
+            });
+          }
+
+          // Cập nhật bọt rẽ sóng
+          for (let i = this.sprayParticles.length - 1; i >= 0; i--) {
+            const p = this.sprayParticles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.alpha -= 0.035;
+            if (p.alpha <= 0) this.sprayParticles.splice(i, 1);
+          }
+        }
+
+        draw(ctx, t) {
+          const layer = gerstnerLayers[this.layerIndex];
+          const y = getGerstnerY(this.x, t, layer);
+          const slope = getGerstnerSlope(this.x, t, layer);
+
+          // Vẽ bọt nước rẽ sóng trước
+          this.sprayParticles.forEach(p => {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha})`;
+            ctx.fill();
+          });
+
+          ctx.save();
+          ctx.translate(this.x, y + 2); // Đặt chìm nhẹ vào mặt nước
+          ctx.rotate(slope * 0.85);      // Góc nghiêng tự nhiên
+          ctx.scale(this.scale, this.scale);
+
+          // Vệt bóng phản chiếu dưới nước (Water reflection)
+          ctx.save();
+          ctx.scale(1, -0.25);
+          ctx.translate(0, -6);
+          ctx.beginPath();
+          ctx.rect(-45, 0, 90, 16);
+          ctx.fillStyle = 'rgba(2, 132, 199, 0.2)';
+          ctx.filter = 'blur(4px)';
+          ctx.fill();
+          ctx.restore();
+
+          // Radar AIS VTS
+          if (showRadar) {
+            ctx.beginPath();
+            ctx.arc(-18, -34, this.pulse, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(13, 148, 136, ${Math.max(0, 1 - this.pulse / 50)})`;
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          }
+
+          // 1. Mớn nước đỏ dưới đáy thân tàu (Waterline Draft)
+          ctx.beginPath();
+          ctx.moveTo(-45, 0);
+          ctx.lineTo(30, 0);
+          ctx.lineTo(44, -4);
+          ctx.lineTo(-46, -4);
+          ctx.closePath();
+          ctx.fillStyle = '#b91c1c'; // Đỏ gạch chuẩn mớn nước hàng hải
+          ctx.fill();
+
+          // 2. Thân tàu chính (Main Hull)
+          ctx.beginPath();
+          ctx.moveTo(-46, -4);
+          ctx.lineTo(44, -4);
+          ctx.lineTo(54, -14);
+          ctx.lineTo(-48, -14);
+          ctx.closePath();
+          ctx.fillStyle = isDark ? '#1e293b' : '#0f172a';
+          ctx.fill();
+
+          // Dải sơn trắng mạn tàu
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(-47, -7, 98, 2);
+
+          // 3. Khối buồng lái / Cabin điều hành (Wheelhouse)
+          ctx.fillStyle = isDark ? '#334155' : '#f8fafc';
+          ctx.fillRect(-32, -26, 20, 12);
+          ctx.fillStyle = '#0284c7';
+          // Kính cửa sổ buồng lái
+          ctx.fillRect(-28, -23, 4, 4);
+          ctx.fillRect(-22, -23, 4, 4);
+          ctx.fillRect(-16, -23, 4, 4);
+
+          // 4. Các khối Container hàng hải
+          if (this.type === 'container') {
+            // Tầng 1
+            ctx.fillStyle = '#0284c7'; // Xanh Maersk
+            ctx.fillRect(-8, -22, 18, 8);
+            ctx.fillStyle = '#c2410c'; // Cam Hapag-Lloyd
+            ctx.fillRect(14, -22, 18, 8);
+            ctx.fillStyle = '#15803d'; // Xanh lá Evergreen
+            ctx.fillRect(34, -22, 12, 8);
+            // Tầng 2
+            ctx.fillStyle = '#b45309';
+            ctx.fillRect(-4, -29, 16, 7);
+            ctx.fillStyle = '#0f766e';
+            ctx.fillRect(16, -29, 16, 7);
+          } else {
+            // Tàu hàng rời / Cẩu cẩu hàng
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(-6, -20, 48, 6);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(10, -20); ctx.lineTo(18, -30);
+            ctx.moveTo(30, -20); ctx.lineTo(38, -30);
+            ctx.stroke();
+          }
+
+          // 5. Cột cờ / Cột ăng-ten radar (Radar Mast)
+          ctx.strokeStyle = isDark ? '#e2e8f0' : '#475569';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(-22, -26);
+          ctx.lineTo(-22, -38);
+          ctx.stroke();
+
+          // Radar Scanner xoay nhẹ
+          const rAngle = t * 0.1;
+          ctx.beginPath();
+          ctx.moveTo(-22 - Math.cos(rAngle) * 5, -38);
+          ctx.lineTo(-22 + Math.cos(rAngle) * 5, -38);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // Đèn hàng hải SOLAS
+          // Đèn đỉnh cột (Trắng)
+          ctx.beginPath();
+          ctx.arc(-22, -39, 2, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+
+          // Đèn mạn phải (Xanh lá)
+          ctx.beginPath();
+          ctx.arc(42, -14, 1.8, 0, Math.PI * 2);
+          ctx.fillStyle = '#22c55e';
+          ctx.fill();
+
+          // Nhãn tên tàu + telemetry
+          ctx.font = '600 11px "Inter", sans-serif';
+          ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+          ctx.fillText(this.name, -35, -45);
+
+          ctx.font = '9px monospace';
+          ctx.fillStyle = '#0284c7';
+          ctx.fillText(`${(this.speed * 20).toFixed(1)} Knots · Luồng Cát Lái`, -35, -34);
+
+          ctx.restore();
+        }
+      }
+
+      let oceanicShips = [];
+
+      function initOceanicShips() {
+        oceanicShips = [
+          new OceanicVessel(0, 100, '🚢 VNS TITAN (24.000 TEU - Megamax ULCV)', 'container', 1.35, 0.42),
+          new OceanicVessel(0, 840, '🏗️ HAI AN PHOENIX (4.500 TEU - Deck Cranes)', 'bulk', 1.15, 0.48),
+          new OceanicVessel(1, 460, '🚢 EVER FORTUNE (18.500 TEU - Mega Container)', 'container', 1.25, 0.46),
+          new OceanicVessel(2, 180, '🚢 MV PACIFIC STAR (IMO 9481231 - 9.200 TEU)', 'container', 1.12, 0.54),
+          new OceanicVessel(2, 920, '⛵ Tuần duyên Hải Âu (Maritime Escort)', 'bulk', 0.82, 0.62)
+        ];
+      }
+
+      // ==========================================
+      // PHƯƠNG ÁN B & C (GIỮ NGUYÊN ĐỂ SO SÁNH)
+      // ==========================================
+      let streamParticles = [];
+      let shipsB = [];
+
+      class StreamParticle {
+        constructor() { this.reset(); }
+        reset() {
+          this.x = Math.random() * width;
+          this.y = Math.random() * height;
+          this.speed = Math.random() * 1.5 + 1.2;
+          this.length = Math.random() * 30 + 15;
+          this.alpha = Math.random() * 0.4 + 0.15;
+          this.flowFreq = 0.003;
+        }
+        update() {
+          const angle = Math.sin(this.y * this.flowFreq + time * 0.015) * 0.5 + 0.1;
+          this.x += Math.cos(angle) * this.speed;
+          this.y += Math.sin(angle) * (this.speed * 0.3);
+          if (this.x > width + 40) this.x = -40;
+          if (this.y < -40 || this.y > height + 40) this.y = Math.random() * height;
+        }
+        draw(ctx) {
+          ctx.beginPath();
+          ctx.moveTo(this.x, this.y);
+          ctx.lineTo(this.x - this.length, this.y);
+          ctx.strokeStyle = `rgba(13, 148, 136, ${this.alpha})`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+
+      function initPlan() {
+        initOceanicShips();
+
+        streamParticles = [];
+        for (let i = 0; i < 90; i++) streamParticles.push(new StreamParticle());
+      }
+
+      // VÒNG LẶP RENDER CHÍNH
+      function loop() {
+        time += 1;
+        ctx.clearRect(0, 0, width, height);
+
+        if (currentPlan === 'a') {
+          // RENDER PHƯƠNG ÁN A (SÓNG GERSTNER SIÊU CHÂN THỰC)
+
+          // Vẽ lần lượt 3 lớp sóng theo thứ tự từ xa đến gần
+          gerstnerLayers.forEach((layer, idx) => {
+            // 1. Tạo Gradient màu nước sâu đa tầng
+            const baseY = height * layer.baseYRatio;
+            const grad = ctx.createLinearGradient(0, baseY - layer.amplitude * 1.5, 0, height);
+            
+            if (isDark) {
+              grad.addColorStop(0, layer.topColor);
+              grad.addColorStop(0.3, 'rgba(15, 23, 42, 0.7)');
+              grad.addColorStop(1, 'rgba(6, 11, 20, 0.95)');
+            } else {
+              grad.addColorStop(0, layer.topColor);
+              grad.addColorStop(0.35, layer.bottomColor);
+              grad.addColorStop(1, 'rgba(2, 132, 199, 0.85)');
+            }
+
+            // 2. Vẽ đường cong sóng Gerstner
+            ctx.beginPath();
+            ctx.moveTo(0, height);
+
+            const step = 8;
+            for (let x = 0; x <= width + step; x += step) {
+              const y = getGerstnerY(x, time, layer);
+              if (x === 0) ctx.lineTo(x, y);
+              else ctx.lineTo(x, y);
+
+              // Ngẫu nhiên sinh bọt sóng ở đỉnh cao nhất
+              if (showFoam && Math.random() < 0.02) {
+                const slope = Math.abs(getGerstnerSlope(x, time, layer));
+                if (slope > 0.1) {
+                  foamParticles.push(new FoamParticle(x, y + (Math.random() * 4 - 2), idx));
+                }
+              }
+            }
+
+            ctx.lineTo(width, height);
+            ctx.closePath();
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // 3. Vẽ viền bọt sóng sáng ở đỉnh ngọn (Crest Foam Line)
+            if (showFoam) {
+              ctx.beginPath();
+              for (let x = 0; x <= width + step; x += step) {
+                const y = getGerstnerY(x, time, layer);
+                if (x === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+              }
+              ctx.strokeStyle = layer.crestColor;
+              ctx.lineWidth = idx === 2 ? 2.2 : 1.5;
+              ctx.stroke();
+
+              // Viền mờ thứ hai tạo hiệu ứng phát sáng nước biển (Caustic glow)
+              ctx.strokeStyle = 'rgba(224, 242, 254, 0.3)';
+              ctx.lineWidth = idx === 2 ? 4 : 3;
+              ctx.stroke();
+            }
+
+            // 4. Vẽ tất cả tàu nổi ở tầng sóng tương ứng
+            const shipsInLayer = oceanicShips.filter(s => s.layerIndex === idx);
+            shipsInLayer.forEach(ship => {
+              ship.update(time);
+              ship.draw(ctx, time);
+            });
+          });
+
+          // Cập nhật và vẽ bọt sóng biển tự nhiên
+          if (showFoam) {
+            for (let i = foamParticles.length - 1; i >= 0; i--) {
+              const fp = foamParticles[i];
+              fp.update();
+              fp.draw(ctx);
+              if (fp.life <= 0) foamParticles.splice(i, 1);
+            }
+          }
+
+        } else if (currentPlan === 'b') {
+          // Phương án B (Dòng hải lưu)
+          streamParticles.forEach(p => { p.update(); p.draw(ctx); });
+        } else if (currentPlan === 'c') {
+          // Phương án C (Lưới sonar)
+          ctx.font = '14px sans-serif';
+          ctx.fillStyle = '#64748b';
+          ctx.fillText('Lưới Sonar Mesh 3D', width / 2 - 60, height / 2);
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      function switchPlan(plan) {
+        currentPlan = plan;
+        document.querySelectorAll('.opt-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.plan === plan);
+        });
+
+        const titleEl = document.getElementById('plan-title');
+        const tagEl = document.getElementById('plan-tag');
+        const descEl = document.getElementById('plan-desc');
+        const prosEl = document.getElementById('plan-pros');
+
+        if (plan === 'a') {
+          titleEl.textContent = 'Phương án A · Sóng Biển Gerstner Tự Nhiên';
+          tagEl.textContent = 'Mới nâng cấp ⭐';
+          descEl.textContent = 'Công thức sóng Gerstner Trochoidal: đỉnh nhọn đáy bè, gradient nước sâu, viền bọt sóng phát sáng, mũi tàu cắt sóng phun bọt trắng và bập bênh theo vật lý thực tế.';
+          prosEl.innerHTML = `
+            <div class="pro-item"><span class="pro-dot"></span><span><strong>Không còn bị giả:</strong> Sóng biển có nhịp thở, đỉnh nhọn đáy bè như đại dương thật.</span></div>
+            <div class="pro-item"><span class="pro-dot"></span><span><strong>Tàu rẽ sóng chi tiết:</strong> Có mớn nước đỏ, cabin buồng lái, đèn hàng hải SOLAS và bọt nước rẽ mạn tàu.</span></div>
+            <div class="pro-item"><span class="pro-dot"></span><span><strong>Gradient nước biển:</strong> Chuyển màu trong vắt từ xanh ngọc bích lên xanh nước biển sâu.</span></div>
+          `;
+        } else if (plan === 'b') {
+          titleEl.textContent = 'Phương án B · Dòng Hải Lưu Luồng Cảng';
+          tagEl.textContent = 'Phong cách Luồng số';
+          descEl.textContent = 'Mô phỏng dòng chảy hải lưu bằng dải hạt lướt nhẹ, tàu bám luồng.';
+          prosEl.innerHTML = `
+            <div class="pro-item"><span class="pro-dot"></span><span>Chuẩn phong cách bản đồ hoa tiêu Windy / AIS.</span></div>
+          `;
+        } else {
+          titleEl.textContent = 'Phương án C · Lưới Sonar Mesh 3D';
+          tagEl.textContent = 'Phong cách Radar Topo';
+          descEl.textContent = 'Lưới địa hình mặt nước 3D.';
+          prosEl.innerHTML = `
+            <div class="pro-item"><span class="pro-dot"></span><span>Đậm phong cách quân sự / phòng tác chiến.</span></div>
+          `;
+        }
+      }
+
+      function toggleRadar() {
+        showRadar = !showRadar;
+        document.getElementById('radar-toggle-text').textContent = showRadar ? '📡 Radar AIS: Bật' : '🚫 Radar AIS: Tắt';
+      }
+
+      function toggleFoam() {
+        showFoam = !showFoam;
+        document.getElementById('foam-toggle-text').textContent = showFoam ? '🌊 Bọt sóng: Bật' : '🚫 Bọt sóng: Tắt';
+      }
+
+      function toggleTheme() {
+        isDark = !isDark;
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        document.getElementById('theme-btn-text').textContent = isDark ? '☀️ Giao diện Sáng' : '🌙 Giao diện Tối';
+      }
+
+      resize();
+      loop();
+    </script>
+  </body>
+</html>

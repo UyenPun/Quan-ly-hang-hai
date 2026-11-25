@@ -1,0 +1,1433 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wireframe — Hệ thống Giám sát Hàng hải SeaPulse</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind v4 browser runtime -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+    <style>
+      /* ===== BASE DESIGN TOKENS (SeaPulse Maritime) ===== */
+      :root {
+        --app-font: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+        /* Màu nhấn mặc định (Xanh dương hàng hải #2563eb) */
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --primary-foreground: #ffffff;
+        --primary-light: #eff6ff;
+
+        --background: #f8fafc;
+        --surface: #ffffff;
+        --foreground: #0f172a;
+        --muted: #64748b;
+
+        --border: #f1f5f9;
+        --border-strong: #e2e8f0;
+
+        --secondary: #f1f5f9;
+        --secondary-hover: #e2e8f0;
+        --background-hover: #f1f5f9;
+        --surface-hover: #f8fafc;
+        --button-hover: #f8fafc;
+
+        --ring-focus: rgba(37, 99, 235, 0.15);
+        --border-focus: var(--primary);
+
+        --status-success: #16a34a;
+        --status-warning: #d97706;
+        --status-danger: #dc2626;
+
+        --cat-1: #2563eb;
+        --cat-2: #0f766e;
+        --cat-3: #7c3aed;
+        --cat-4: #c2410c;
+        --accent-to: #7c3aed;
+      }
+
+      /* Nấc Xám (mặc định ban đầu để tập trung duyệt bố cục) */
+      :root[data-mau="xam"] {
+        --primary: #334155;
+        --primary-hover: #1e293b;
+        --primary-light: #f1f5f9;
+        --border-focus: #334155;
+        --ring-focus: rgba(51, 65, 85, 0.1);
+        --status-success: #64748b;
+        --status-warning: #475569;
+        --status-danger: #334155;
+      }
+
+      /* Nhóm Nhấn (Màu thương hiệu theo ngành Vận tải/Hàng hải) */
+      :root:not([data-mau="xam"])[data-nhan="duong"] {
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --primary-light: #eff6ff;
+        --accent-to: #7c3aed;
+      }
+      :root:not([data-mau="xam"])[data-nhan="cam"] {
+        --primary: #c2410c;
+        --primary-hover: #9a3412;
+        --primary-light: #fff7ed;
+        --accent-to: #ea580c;
+      }
+      :root:not([data-mau="xam"])[data-nhan="ngoc"] {
+        --primary: #0f766e;
+        --primary-hover: #115e59;
+        --primary-light: #f0fdfa;
+        --accent-to: #0284c7;
+      }
+
+      /* Kiểu / Bộ mặt P13 */
+      :root:not([data-mau="xam"])[data-kieu="soft"] {
+        --app-font: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+      }
+      :root:not([data-mau="xam"])[data-kieu="midnight"] {
+        --app-font: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+        color-scheme: dark;
+        --background: #090d16;
+        --surface: #111827;
+        --foreground: #f8fafc;
+        --muted: #94a3b8;
+        --border: rgba(255, 255, 255, 0.08);
+        --border-strong: rgba(255, 255, 255, 0.15);
+      }
+      :root:not([data-mau="xam"])[data-kieu="dark-sidebar"] .wf-sidebar {
+        color-scheme: dark;
+        background: #0b1120;
+        border-right: 1px solid rgba(255, 255, 255, 0.07);
+        color: #e2e8f0;
+      }
+      :root:not([data-mau="xam"])[data-kieu="dark-sidebar"] .wf-sidebar a {
+        color: #94a3b8;
+      }
+      :root:not([data-mau="xam"])[data-kieu="dark-sidebar"] .wf-sidebar a:hover {
+        background: rgba(255, 255, 255, 0.06);
+        color: #ffffff;
+      }
+      :root:not([data-mau="xam"])[data-kieu="dark-sidebar"] .wf-sidebar a[aria-current="page"] {
+        background: rgba(37, 99, 235, 0.18);
+        color: #60a5fa;
+      }
+
+      /* Sắc P17 */
+      [data-cat] { background: var(--background); color: var(--muted); }
+      :root:not([data-mau="xam"])[data-sac="tinted"] [data-cat="1"] { background: #dbeafe; color: #1d4ed8; }
+      :root:not([data-mau="xam"])[data-sac="tinted"] [data-cat="2"] { background: #ccfbf1; color: #0f766e; }
+      :root:not([data-mau="xam"])[data-sac="tinted"] [data-cat="3"] { background: #fef3c7; color: #b45309; }
+      :root:not([data-mau="xam"])[data-sac="tinted"] [data-cat="4"] { background: #fee2e2; color: #b91c1c; }
+
+      /* Gọn chữ / Bỏ lặp */
+      body[data-gon="1"] [data-wf-gon] { display: none !important; }
+      body[data-bolap="1"] [data-wf-lap] { display: none !important; }
+
+      /* ===== TOOLBAR CSS (U3 SPEC) ===== */
+      .wf-bar {
+        position: relative;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        height: 56px;
+        padding: 0 16px;
+        overflow-x: auto;
+        white-space: nowrap;
+        background: #ffffff;
+        border-bottom: 1px solid #e5e5e5;
+        color: #737373;
+        font: 14px/1 system-ui, -apple-system, sans-serif;
+      }
+      @media (max-width: 1279px) {
+        .wf-bar { mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+      }
+      .wf-bar *, .wf-reason * { box-sizing: border-box; }
+      .wf-group { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+      .wf-set { display: flex; align-items: center; gap: 4px; flex-shrink: 0; padding: 3px; border-radius: 10px; background: #f4f4f5; }
+      .wf-set a {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 30px;
+        padding: 0 12px;
+        border-radius: 7px;
+        color: #737373;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .wf-set a:hover { color: #171717; }
+      .wf-set a[aria-current="page"], .wf-flags a[aria-pressed="true"] {
+        background: #ffffff;
+        color: #171717;
+        font-weight: 500;
+        box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 1px rgb(0 0 0 / .04);
+      }
+      .wf-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+        color: #737373;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .wf-switch i {
+        position: relative;
+        width: 36px;
+        height: 20px;
+        border-radius: 10px;
+        background: #e4e4e7;
+        transition: background .15s;
+      }
+      .wf-switch i::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #ffffff;
+        box-shadow: 0 1px 2px rgb(0 0 0 / .2);
+        transition: translate .15s;
+      }
+      .wf-switch[aria-checked="true"] i { background: #171717; }
+      .wf-switch[aria-checked="true"] i::after { translate: 16px 0; }
+      .wf-bar svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+      .wf-flags a::before {
+        content: "";
+        width: 12px;
+        height: 12px;
+        border: 1.5px solid #a3a3a3;
+        border-radius: 3px;
+      }
+      .wf-flags a[aria-pressed="true"]::before {
+        border-color: #171717;
+        background: #171717 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 10px no-repeat;
+      }
+
+      [data-wf-param="v"] a { justify-content: center; min-width: 32px; padding: 0 10px; }
+      [data-wf-param="v"] a[data-recommended]::after {
+        content: "";
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #2563eb;
+      }
+
+      [data-wf-param="nhan"] a { padding: 0 8px; }
+      [data-wf-param="nhan"] i { width: 14px; height: 14px; border-radius: 50%; background: currentColor; }
+      [data-wf-param="nhan"] a[data-value="duong"] { color: #2563eb; }
+      [data-wf-param="nhan"] a[data-value="cam"] { color: #c2410c; }
+      [data-wf-param="nhan"] a[data-value="ngoc"] { color: #0f766e; }
+
+      .wf-menu { flex-shrink: 0; position: relative; }
+      .wf-menu summary {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: 36px;
+        padding: 0 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        list-style: none;
+      }
+      .wf-menu summary::-webkit-details-marker { display: none; }
+      .wf-menu summary:hover, .wf-menu[open] summary { background: #f4f4f5; }
+      .wf-menu b { color: #171717; font-weight: 500; }
+      .wf-popover {
+        position: fixed;
+        z-index: 60;
+        display: grid;
+        gap: 4px;
+        min-width: 175px;
+        padding: 6px;
+        background: #ffffff;
+        border: 1px solid #e5e5e5;
+        border-radius: 10px;
+        box-shadow: 0 8px 24px rgb(0 0 0 / .12);
+      }
+      .wf-popover a {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 32px;
+        padding: 0 10px;
+        border-radius: 6px;
+        color: #404040;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .wf-popover a:hover, .wf-popover a[aria-current="page"] {
+        background: #f4f4f5;
+        color: #171717;
+      }
+      .wf-popover a[aria-current="page"] { font-weight: 600; }
+      .wf-popover small { font-size: 11px; color: #2563eb; font-weight: 500; }
+      .wf-popover-set + .wf-popover-set {
+        margin-top: 4px;
+        padding-top: 4px;
+        border-top: 1px solid #f0f0f0;
+      }
+      .wf-popover h4 {
+        margin: 0;
+        padding: 6px 10px 2px;
+        color: #a3a3a3;
+        font: 600 11px/1 system-ui, -apple-system, sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      /* ===== KHUNG LÝ DO (.wf-reason) ===== */
+      .wf-reason {
+        border-bottom: 1px solid #e5e5e5;
+        background: #fafafa;
+        color: #404040;
+        font: 13px/1.5 system-ui, -apple-system, sans-serif;
+      }
+      .wf-reason summary {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 10px;
+        min-height: 44px;
+        padding: 8px 16px;
+        cursor: pointer;
+        list-style: none;
+      }
+      .wf-reason summary::-webkit-details-marker { display: none; }
+      .wf-reason-name { color: #171717; font-weight: 600; white-space: nowrap; }
+      .wf-reason-tag {
+        flex-shrink: 0;
+        height: 20px;
+        padding: 0 8px;
+        border-radius: 10px;
+        background: #eff6ff;
+        color: #2563eb;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 20px;
+      }
+      .wf-reason-why {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        color: #525252;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .wf-reason[open] .wf-reason-why { white-space: normal; }
+      .wf-reason-toggle {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        gap: 4px;
+        height: 28px;
+        margin-left: auto;
+        padding: 0 8px;
+        border-radius: 6px;
+        color: #171717;
+        font-weight: 500;
+      }
+      .wf-reason summary:hover .wf-reason-toggle { background: #f0f0f0; }
+      .wf-reason-toggle svg { width: 16px; height: 16px; transition: rotate .15s; }
+      .wf-reason[open] .wf-reason-toggle svg { rotate: 180deg; }
+      .wf-reason-body {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+        padding: 4px 16px 16px;
+      }
+      .wf-reason-cols {
+        display: grid;
+        max-width: 1120px;
+        grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+        gap: 16px 32px;
+      }
+      .wf-reason h3 {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0 0 6px;
+        color: #171717;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .wf-reason h3 i { width: 6px; height: 6px; border-radius: 50%; background: #a3a3a3; }
+      .wf-reason h3 i[data-tone="uu"] { background: #16a34a; }
+      .wf-reason h3 i[data-tone="nhuoc"] { background: #d97706; }
+      .wf-reason ul { display: grid; gap: 4px; margin: 0; padding-left: 16px; }
+      .wf-reason p { margin: 0; }
+      .wf-reason-tips {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        padding-top: 12px;
+        border-top: 1px solid #ebebeb;
+      }
+      .wf-reason-tips h3 { margin: 0 6px 0 0; }
+      .wf-reason-tips button {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 28px;
+        padding: 0 10px;
+        border: 1px solid #e5e5e5;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #262626;
+        font: inherit;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: all .15s;
+      }
+      .wf-reason-tips button:hover { border-color: #d4d4d4; background: #f5f5f5; }
+      .wf-reason-tips button svg { width: 14px; height: 14px; color: #737373; }
+      .wf-reason-tips button [data-icon="da-chep"], .wf-reason-tips button[data-copied] [data-icon="chep"] { display: none; }
+      .wf-reason-tips button[data-copied] [data-icon="da-chep"] { display: block; color: #16a34a; }
+
+      /* Block numbering */
+      @layer base { [data-wf-block] { position: relative; } }
+      [data-wf-block]::before {
+        content: attr(data-wf-block);
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        z-index: 30;
+        display: grid;
+        place-items: center;
+        width: 18px;
+        height: 18px;
+        border-radius: 9px;
+        background: #1e293b;
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 600;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+      }
+      [data-wf-block][data-wf-block-out]::before { top: auto; bottom: 100%; margin-bottom: 2px; }
+
+      body[data-frame] .wf-bar, body[data-frame] .wf-reason { display: none; }
+
+      /* Mobile Drawer */
+      .wf-drawer-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.3);
+        z-index: 80;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .3s;
+      }
+      .wf-drawer {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 260px;
+        background: var(--surface);
+        z-index: 90;
+        translate: -100% 0;
+        transition: translate .3s cubic-bezier(0.32, 0.72, 0, 1);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+      }
+      body[data-menu-open] .wf-drawer-overlay { opacity: 1; pointer-events: auto; }
+      body[data-menu-open] .wf-drawer { translate: 0 0; }
+    </style>
+
+    <style type="text/tailwindcss">
+      @theme inline {
+        --font-sans: var(--app-font);
+
+        --color-primary: var(--primary);
+        --color-primary-hover: var(--primary-hover);
+        --color-primary-foreground: var(--primary-foreground);
+        --color-primary-light: var(--primary-light);
+
+        --color-background: var(--background);
+        --color-surface: var(--surface);
+        --color-foreground: var(--foreground);
+        --color-muted: var(--muted);
+
+        --color-border: var(--border);
+        --color-border-strong: var(--border-strong);
+        --color-secondary: var(--secondary);
+
+        --color-status-success: var(--status-success);
+        --color-status-warning: var(--status-warning);
+        --color-status-danger: var(--status-danger);
+      }
+    </style>
+  </head>
+
+  <body class="bg-background font-sans text-foreground antialiased min-h-screen flex flex-col">
+    <!-- ===== 1. TOOLBAR THANH CÔNG CỤ (U3) ===== -->
+    <nav class="wf-bar" aria-label="Wireframe">
+      <div class="wf-group">
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Phương án</span>
+        <span class="wf-set" data-wf-param="v">
+          <a data-value="a" title="A · Sidebar 240px cổ điển (Trang quản trị chuẩn)">A</a>
+          <a data-value="b" title="B · Dock 64px (Tâm điểm Hải đồ radar - Khuyên dùng)" data-recommended>B</a>
+        </span>
+      </div>
+
+      <span class="wf-set wf-flags">
+        <a data-wf-toggle="gon" data-on="1" data-off="0" title="Ẩn bớt trường phụ để so sánh nhanh">Gọn chữ</a>
+        <a data-wf-toggle="bolap" data-on="1" data-off="0" title="Bỏ lặp thông tin giữa các khối">Bỏ lặp</a>
+      </span>
+
+      <a class="wf-switch" data-wf-toggle="mau" data-on="mau" data-off="xam" role="switch">
+        Màu <i></i>
+      </a>
+
+      <details class="wf-menu">
+        <summary>
+          <span class="text-muted">Kiểu:</span>
+          <b data-wf-current="kieu">Dark Sidebar</b>
+          <b data-wf-current="sac"></b>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="wf-popover">
+          <div class="wf-popover-set" data-wf-param="kieu">
+            <a data-value="dark-sidebar">Dark Sidebar <small>khuyên dùng</small></a>
+            <a data-value="clean">Clean</a>
+            <a data-value="soft">Soft</a>
+            <a data-value="midnight">Midnight</a>
+            <a data-value="inset">Inset</a>
+            <a data-value="paper">Paper</a>
+            <a data-value="float">Float</a>
+            <a data-value="rail">Rail</a>
+            <a data-value="topbar">Topbar</a>
+            <a data-value="editorial">Editorial</a>
+          </div>
+          <div class="wf-popover-set" data-wf-param="sac">
+            <h4>Sắc (P17)</h4>
+            <a data-value="neutral">Neutral</a>
+            <a data-value="tinted">Tinted</a>
+            <a data-value="vivid">Vivid</a>
+          </div>
+        </div>
+      </details>
+
+      <div class="wf-group">
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Nhấn</span>
+        <span class="wf-set" data-wf-param="nhan">
+          <a data-value="duong" aria-label="Xanh dương hàng hải" title="Xanh dương #2563eb (Quy ước hàng hải/vận tải)"><i></i></a>
+          <a data-value="cam" aria-label="Cam cảnh báo" title="Cam #c2410c"><i></i></a>
+          <a data-value="ngoc" aria-label="Xanh ngọc biển" title="Xanh ngọc #0f766e"><i></i></a>
+        </span>
+      </div>
+
+      <div class="wf-group">
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Logo</span>
+        <span class="wf-set" data-wf-param="logo">
+          <a data-value="1" title="Hướng 1: Chữ SP bo tròn">1</a>
+          <a data-value="2" title="Hướng 2: Sóng biển radar">2</a>
+          <a data-value="3" title="Hướng 3: Chữ SeaPulse">3</a>
+        </span>
+      </div>
+
+      <span class="wf-set" data-wf-param="kho">
+        <a data-value="desktop">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          Desktop
+        </a>
+        <a data-value="mobile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>
+          Mobile
+        </a>
+      </span>
+
+      <details class="wf-menu">
+        <summary>
+          <span class="text-muted">Trạng thái:</span>
+          <b data-wf-current="tt">Có dữ liệu</b>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="wf-popover" data-wf-param="tt">
+          <a data-value="du-lieu">Có dữ liệu</a>
+          <a data-value="dang-tai">Đang tải (Skeleton)</a>
+          <a data-value="rong">Rỗng (Empty State)</a>
+          <a data-value="loi">Lỗi trạm radar (Error)</a>
+        </div>
+      </details>
+    </nav>
+
+    <!-- ===== 2. KHUNG LÝ DO (U3 COLLAPSIBLE) ===== -->
+    <details class="wf-reason" data-wf-reason>
+      <summary>
+        <span class="wf-reason-name" id="wf-summary-title">B · Dock 64px - Tâm điểm hải đồ</span>
+        <span class="wf-reason-tag" id="wf-summary-tag">Khuyên dùng</span>
+        <span class="wf-reason-why" id="wf-summary-why">Ưu tiên tối đa vùng quan sát bản đồ hàng hải và radar, sidebar tự động thu gọn 64px.</span>
+        <span class="wf-reason-toggle">
+          <span>Ưu, nhược</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </span>
+      </summary>
+      <div class="wf-reason-body">
+        <div class="wf-reason-cols" id="wf-reason-cols">
+          <!-- Đổi theo phương án qua JS -->
+        </div>
+        <div class="wf-reason-tips">
+          <h3>Gợi ý góp ý</h3>
+          <button type="button" data-copy="Ưng Phương án B, giữ dock 64px và dark sidebar">
+            Ưng B (Dock 64px)
+            <svg data-icon="chep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            <svg data-icon="da-chep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </button>
+          <button type="button" data-copy="Thích Phương án A vì menu dễ đọc chữ hơn">
+            Chọn A (Sidebar 240px)
+            <svg data-icon="chep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            <svg data-icon="da-chep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </button>
+          <button type="button" data-copy="Thêm màu nhấn xanh dương ở các nút và tàu đang chọn">
+            Thêm màu nhấn xanh dương
+            <svg data-icon="chep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            <svg data-icon="da-chep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </button>
+          <button type="button" data-copy="Bật Gọn chữ: chỉ cần Tên tàu và Vận tốc">
+            Gọn chữ danh sách tàu
+            <svg data-icon="chep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            <svg data-icon="da-chep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </button>
+        </div>
+      </div>
+    </details>
+
+    <!-- ===== 3. VÙNG BẢN THIẾT KẾ WIREFRAME CHÍNH (#wf-design) ===== -->
+    <main id="wf-design" class="flex-1 flex flex-col">
+      <!-- CONTAINER LAYOUT SHELL -->
+      <div id="maritime-shell" class="flex-1 flex flex-col min-h-[calc(100vh-100px)]">
+        
+        <!-- HEADER APP (Khối 1) -->
+        <header data-wf-block="1" class="h-14 sm:h-16 shrink-0 border-b border-border bg-surface px-4 flex items-center justify-between gap-3 sticky top-0 z-40">
+          <div class="flex items-center gap-3">
+            <!-- Nút ☰ trên mobile -->
+            <button type="button" data-wf-menu class="lg:hidden p-2 rounded-lg text-muted hover:bg-secondary hover:text-foreground">
+              <i data-lucide="menu" class="size-5"></i>
+            </button>
+
+            <!-- Brand Logo đổi theo tham số ?logo= -->
+            <div class="flex items-center gap-2.5">
+              <div id="brand-logo-container" class="size-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm tracking-wider shadow-sm">
+                <!-- JS chèn Logo 1, 2 hoặc 3 -->
+              </div>
+              <div class="flex flex-col">
+                <span class="font-bold text-sm leading-tight tracking-tight text-foreground">SeaPulse</span>
+                <span class="text-[10px] text-muted uppercase tracking-widest font-medium" data-wf-lap>VTS Operations</span>
+              </div>
+            </div>
+
+            <!-- Quick Vessel Selector -->
+            <div class="hidden md:flex items-center ml-4 pl-4 border-l border-border-strong text-xs text-muted gap-2">
+              <i data-lucide="radar" class="size-3.5 text-primary"></i>
+              <span>Trạm trực: <strong class="text-foreground font-medium">Vũng Tàu VTS (Kênh 16 VHF)</strong></span>
+            </div>
+          </div>
+
+          <!-- Header Right Items -->
+          <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Alert Badge -->
+            <div class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+              <span class="size-2 rounded-full bg-amber-500 animate-ping"></span>
+              <span>Cảnh báo bão: Vùng biển Côn Đảo gió cấp 7</span>
+            </div>
+
+            <!-- UTC Clock -->
+            <div class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-secondary text-xs font-mono font-medium text-foreground">
+              <i data-lucide="clock" class="size-3.5 text-muted"></i>
+              <span id="utc-clock">03:54:12 UTC</span>
+            </div>
+
+            <!-- Profile Avatar -->
+            <div class="flex items-center gap-2 pl-2 border-l border-border-strong">
+              <div class="size-8 rounded-full bg-slate-700 text-white flex items-center justify-center text-xs font-semibold">
+                ĐV
+              </div>
+              <div class="hidden lg:flex flex-col text-left">
+                <span class="text-xs font-semibold leading-none text-foreground">Đ/u. Nguyễn Văn Hải</span>
+                <span class="text-[10px] text-muted">Sĩ quan trực ban VTS</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- BODY SHELL: SIDEBAR + MAIN CONTENT AREA -->
+        <div class="flex-1 flex overflow-hidden">
+          
+          <!-- SIDEBAR (Khối 2) -->
+          <aside id="main-sidebar" data-wf-block="2" class="wf-sidebar shrink-0 flex flex-col border-r border-border bg-surface transition-all duration-200">
+            <!-- Nav Menu Items -->
+            <nav class="flex-1 p-2 space-y-1 overflow-y-auto">
+              <a href="#" aria-current="page" class="flex items-center gap-3 px-3 h-10 rounded-xl text-sm font-medium transition-colors">
+                <i data-lucide="layout-dashboard" class="size-4 shrink-0"></i>
+                <span class="sidebar-label">Tổng quan</span>
+                <span class="sidebar-badge ml-auto text-xs text-muted">15</span>
+              </a>
+
+              <a href="#" class="flex items-center gap-3 px-3 h-10 rounded-xl text-sm text-foreground/70 hover:bg-secondary hover:text-foreground transition-colors">
+                <i data-lucide="ship" class="size-4 shrink-0"></i>
+                <span class="sidebar-label">Đội tàu</span>
+                <span class="sidebar-badge ml-auto text-xs text-muted">12</span>
+              </a>
+
+              <a href="#" class="flex items-center gap-3 px-3 h-10 rounded-xl text-sm text-foreground/70 hover:bg-secondary hover:text-foreground transition-colors">
+                <i data-lucide="anchor" class="size-4 shrink-0"></i>
+                <span class="sidebar-label">Cảng & Cầu tàu</span>
+                <span class="sidebar-badge ml-auto text-xs text-muted">4</span>
+              </a>
+
+              <a href="#" class="flex items-center gap-3 px-3 h-10 rounded-xl text-sm text-foreground/70 hover:bg-secondary hover:text-foreground transition-colors">
+                <i data-lucide="map" class="size-4 shrink-0"></i>
+                <span class="sidebar-label">Hải đồ GIS</span>
+              </a>
+
+              <div class="pt-3 pb-1">
+                <span class="sidebar-label px-3 text-[11px] font-semibold uppercase tracking-wider text-muted">Nghiệp vụ</span>
+              </div>
+
+              <a href="#" class="flex items-center gap-3 px-3 h-10 rounded-xl text-sm text-foreground/70 hover:bg-secondary hover:text-foreground transition-colors">
+                <i data-lucide="calendar-clock" class="size-4 shrink-0"></i>
+                <span class="sidebar-label">Lịch trình & ETA</span>
+                <span class="sidebar-badge ml-auto text-xs font-semibold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded">1 trễ</span>
+              </a>
+
+              <a href="#" class="flex items-center gap-3 px-3 h-10 rounded-xl text-sm text-foreground/70 hover:bg-secondary hover:text-foreground transition-colors">
+                <i data-lucide="package" class="size-4 shrink-0"></i>
+                <span class="sidebar-label">Hàng hóa & Bốc dỡ</span>
+              </a>
+
+              <a href="#" class="flex items-center gap-3 px-3 h-10 rounded-xl text-sm text-foreground/70 hover:bg-secondary hover:text-foreground transition-colors">
+                <i data-lucide="bar-chart-3" class="size-4 shrink-0"></i>
+                <span class="sidebar-label">Báo cáo & Thống kê</span>
+              </a>
+            </nav>
+
+            <!-- Bottom Settings & Collapse -->
+            <div class="p-2 border-t border-border mt-auto space-y-1">
+              <a href="#" class="flex items-center gap-3 px-3 h-10 rounded-xl text-sm text-foreground/70 hover:bg-secondary hover:text-foreground transition-colors">
+                <i data-lucide="settings" class="size-4 shrink-0"></i>
+                <span class="sidebar-label">Cấu hình trạm</span>
+              </a>
+
+              <button id="sidebar-toggle-btn" type="button" class="w-full flex items-center gap-3 px-3 h-10 rounded-xl text-sm text-muted hover:bg-secondary hover:text-foreground transition-colors">
+                <i data-lucide="chevrons-left" class="size-4 shrink-0 transition-transform duration-200" id="collapse-icon"></i>
+                <span class="sidebar-label">Thu gọn dock</span>
+              </button>
+            </div>
+          </aside>
+
+          <!-- VÙNG NỘI DUNG CHÍNH (Khối 3, 4, 5) -->
+          <div class="wf-main flex-1 flex flex-col overflow-y-auto bg-background p-4 sm:p-6 gap-6">
+            
+            <!-- TRẠNG THÁI HIỂN THỊ DỮ LIỆU -->
+            <div id="state-container">
+              
+              <!-- 1. KHI CÓ DỮ LIỆU THẬT (?tt=du-lieu) -->
+              <div id="view-du-lieu" class="space-y-6">
+                <!-- Page Title & Quick Actions -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
+                      <span data-wf-lap>Giám sát Luồng Hàng hải</span>
+                      <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        AIS Trực tiếp: 15 mục tiêu
+                      </span>
+                    </h1>
+                    <p class="text-xs text-muted mt-0.5">Cập nhật tọa độ định vị vệ tinh tự động chu kỳ 10 giây</p>
+                  </div>
+
+                  <div class="flex items-center gap-2">
+                    <button type="button" class="inline-flex items-center gap-2 h-9 px-3 rounded-lg border border-border-strong bg-surface text-xs font-medium text-foreground hover:bg-secondary shadow-sm">
+                      <i data-lucide="filter" class="size-3.5"></i>
+                      Lọc tàu
+                    </button>
+                    <button type="button" class="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary-hover shadow-sm">
+                      <i data-lucide="plus" class="size-3.5"></i>
+                      Thêm lộ trình mới
+                    </button>
+                  </div>
+                </div>
+
+                <!-- KPI CARDS (Khối 3) -->
+                <div data-wf-block="3" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                  <!-- Card 1 -->
+                  <div class="p-4 rounded-xl border border-border bg-surface shadow-xs flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-medium text-muted">Tàu hoạt động</span>
+                      <span data-cat="1" class="size-7 rounded-lg flex items-center justify-center">
+                        <i data-lucide="ship" class="size-4"></i>
+                      </span>
+                    </div>
+                    <div class="mt-3">
+                      <span class="text-2xl font-bold tracking-tight text-foreground">12</span>
+                      <span class="text-xs text-muted ml-1">/ 15 tàu</span>
+                    </div>
+                    <div class="mt-1 text-[11px] text-emerald-600 font-medium flex items-center gap-1">
+                      <i data-lucide="arrow-up-right" class="size-3"></i> 80% công suất đội tàu
+                    </div>
+                  </div>
+
+                  <!-- Card 2 -->
+                  <div class="p-4 rounded-xl border border-border bg-surface shadow-xs flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-medium text-muted">Cập cảng bốc dỡ</span>
+                      <span data-cat="2" class="size-7 rounded-lg flex items-center justify-center">
+                        <i data-lucide="anchor" class="size-4"></i>
+                      </span>
+                    </div>
+                    <div class="mt-3">
+                      <span class="text-2xl font-bold tracking-tight text-foreground">3</span>
+                      <span class="text-xs text-muted ml-1">cầu bến</span>
+                    </div>
+                    <div class="mt-1 text-[11px] text-muted flex items-center gap-1">
+                      Cát Lái: 2 · Cái Mép: 1
+                    </div>
+                  </div>
+
+                  <!-- Card 3 -->
+                  <div class="p-4 rounded-xl border border-border bg-surface shadow-xs flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-medium text-muted">Hành trình trên luồng</span>
+                      <span data-cat="3" class="size-7 rounded-lg flex items-center justify-center">
+                        <i data-lucide="navigation" class="size-4"></i>
+                      </span>
+                    </div>
+                    <div class="mt-3">
+                      <span class="text-2xl font-bold tracking-tight text-foreground">8</span>
+                      <span class="text-xs text-muted ml-1">chuyến</span>
+                    </div>
+                    <div class="mt-1 text-[11px] text-muted flex items-center gap-1">
+                      Vận tốc TB: 13.4 Knots
+                    </div>
+                  </div>
+
+                  <!-- Card 4 (Có cảnh báo quá giờ) -->
+                  <div class="p-4 rounded-xl border border-border bg-surface shadow-xs flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-medium text-muted">Cảnh báo hành trình</span>
+                      <span data-cat="4" class="size-7 rounded-lg flex items-center justify-center text-amber-600 bg-amber-50">
+                        <i data-lucide="alert-triangle" class="size-4"></i>
+                      </span>
+                    </div>
+                    <div class="mt-3">
+                      <span class="text-2xl font-bold tracking-tight text-amber-600">1</span>
+                      <span class="text-xs text-muted ml-1">tàu trễ ETA</span>
+                    </div>
+                    <div class="mt-1 text-[11px] text-amber-600 font-medium">
+                      MV Golden Wave (quá 2h)
+                    </div>
+                  </div>
+                </div>
+
+                <!-- RADAR & MAP CANVAS (Khối 4) -->
+                <div data-wf-block="4" class="rounded-2xl border border-border bg-surface overflow-hidden shadow-xs">
+                  <div class="h-11 px-4 border-b border-border flex items-center justify-between bg-surface">
+                    <div class="flex items-center gap-2">
+                      <i data-lucide="compass" class="size-4 text-primary"></i>
+                      <span class="text-xs font-semibold text-foreground">Hải đồ Điện tử ECDIS & Radar VTS</span>
+                      <span class="text-[11px] text-muted hidden sm:inline">(Tỉ lệ 1:50,000 — Vùng biển Vũng Tàu - Sài Gòn)</span>
+                    </div>
+                    <div class="flex items-center gap-1 text-xs">
+                      <span class="px-2 py-0.5 rounded bg-secondary text-foreground text-[11px] font-mono">Zoom: 12x</span>
+                      <button type="button" class="p-1 rounded hover:bg-secondary text-muted"><i data-lucide="layers" class="size-3.5"></i></button>
+                      <button type="button" class="p-1 rounded hover:bg-secondary text-muted"><i data-lucide="maximize-2" class="size-3.5"></i></button>
+                    </div>
+                  </div>
+
+                  <!-- Khối hiển thị hải đồ mô phỏng -->
+                  <div class="relative w-full h-[280px] sm:h-[340px] bg-slate-900 overflow-hidden flex items-center justify-center select-none">
+                    <!-- Radar Sweep lines -->
+                    <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(circle, #38bdf8 1px, transparent 1px); background-size: 32px 32px;"></div>
+                    <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                      <div class="size-48 sm:size-64 rounded-full border border-sky-500/20"></div>
+                      <div class="absolute size-72 sm:size-96 rounded-full border border-sky-500/10"></div>
+                    </div>
+
+                    <!-- Fairway channel -->
+                    <div class="absolute w-3/4 h-24 border-y border-dashed border-sky-400/30 rotate-[-12deg] flex items-center justify-around text-[10px] font-mono text-sky-400/60 uppercase">
+                      <span>Phao số 0</span>
+                      <span>Luồng Soài Rạp</span>
+                      <span>Cát Lái</span>
+                    </div>
+
+                    <!-- Target 1 (Active) -->
+                    <div class="absolute top-1/3 left-1/4 flex items-center gap-1.5 cursor-pointer group">
+                      <div class="size-3 rounded-full bg-sky-400 border-2 border-white animate-pulse"></div>
+                      <div class="px-1.5 py-0.5 rounded bg-slate-950/80 border border-sky-500/30 text-[10px] text-sky-200 font-mono shadow-sm">
+                        MV Pacific Star (14.5 kn)
+                      </div>
+                    </div>
+
+                    <!-- Target 2 (Delayed / Warning) -->
+                    <div class="absolute bottom-1/3 right-1/3 flex items-center gap-1.5 cursor-pointer group">
+                      <div class="size-3 rounded-full bg-amber-400 border-2 border-white"></div>
+                      <div class="px-1.5 py-0.5 rounded bg-slate-950/80 border border-amber-500/50 text-[10px] text-amber-200 font-mono shadow-sm">
+                        MV Golden Wave <span class="text-amber-400 font-bold">⚠️ Trễ ETA</span>
+                      </div>
+                    </div>
+
+                    <!-- Storm area overlay -->
+                    <div class="absolute top-4 right-4 p-2 rounded-lg bg-red-950/40 border border-red-500/30 text-[11px] text-red-300 flex items-center gap-2">
+                      <i data-lucide="cloud-lightning" class="size-4 text-red-400"></i>
+                      <span>Vùng ảnh hưởng áp thấp nhiệt đới (Cấp 6-7)</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- FLEET DATA TABLE (Khối 5) -->
+                <div data-wf-block="5" class="rounded-2xl border border-border bg-surface overflow-hidden shadow-xs">
+                  <div class="h-12 px-4 border-b border-border flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <i data-lucide="list" class="size-4 text-muted"></i>
+                      <h2 class="text-sm font-semibold text-foreground">Danh sách Tàu đang Giám sát AIS</h2>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs">
+                      <span class="text-muted hidden sm:inline">Hiển thị 5 / 15 mục tiêu</span>
+                      <button type="button" class="text-primary hover:underline font-medium">Xem tất cả ›</button>
+                    </div>
+                  </div>
+
+                  <!-- Table Content -->
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                      <thead class="bg-secondary/50 text-muted uppercase tracking-wider text-[11px] font-semibold border-b border-border">
+                        <tr>
+                          <th class="py-2.5 px-4">Tên tàu / IMO</th>
+                          <th class="py-2.5 px-4">Trạng thái hành trình</th>
+                          <th class="py-2.5 px-4" data-wf-gon>Vận tốc (SOG)</th>
+                          <th class="py-2.5 px-4" data-wf-gon>Vị trí tọa độ</th>
+                          <th class="py-2.5 px-4">ETA cập cảng</th>
+                          <th class="py-2.5 px-4 text-right">Thao tác</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-border">
+                        <!-- Tàu 1 -->
+                        <tr class="hover:bg-secondary/40 transition-colors">
+                          <td class="py-3 px-4 font-medium text-foreground">
+                            <div class="flex items-center gap-2">
+                              <i data-lucide="ship" class="size-3.5 text-sky-600"></i>
+                              <span>MV Pacific Star</span>
+                              <span class="text-[10px] text-muted font-normal" data-wf-gon>IMO 9876543</span>
+                            </div>
+                          </td>
+                          <td class="py-3 px-4">
+                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-50 text-sky-700">
+                              <span class="size-1.5 rounded-full bg-sky-500"></span> Đang hành trình
+                            </span>
+                          </td>
+                          <td class="py-3 px-4 font-mono font-medium text-foreground" data-wf-gon>14.5 Knots</td>
+                          <td class="py-3 px-4 font-mono text-muted text-[11px]" data-wf-gon>10°45'N 106°42'E</td>
+                          <td class="py-3 px-4 text-muted">Hôm nay, 16:30</td>
+                          <td class="py-3 px-4 text-right">
+                            <button type="button" class="text-primary hover:text-primary-hover font-medium">Theo dõi</button>
+                          </td>
+                        </tr>
+
+                        <!-- Tàu 2 (Trễ ETA - trạng thái đặc biệt) -->
+                        <tr class="hover:bg-secondary/40 transition-colors bg-amber-50/20">
+                          <td class="py-3 px-4 font-medium text-foreground">
+                            <div class="flex items-center gap-2">
+                              <i data-lucide="ship" class="size-3.5 text-amber-600"></i>
+                              <span>MV Golden Wave</span>
+                              <span class="text-[10px] text-muted font-normal" data-wf-gon>IMO 9876546</span>
+                            </div>
+                          </td>
+                          <td class="py-3 px-4">
+                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-100 text-amber-800">
+                              <span class="size-1.5 rounded-full bg-amber-600"></span> Chậm giờ (Trễ 2h)
+                            </span>
+                          </td>
+                          <td class="py-3 px-4 font-mono font-medium text-foreground" data-wf-gon>12.8 Knots</td>
+                          <td class="py-3 px-4 font-mono text-muted text-[11px]" data-wf-gon>15°20'N 108°30'E</td>
+                          <td class="py-3 px-4 font-semibold text-amber-700">11:00 (Quá hạn)</td>
+                          <td class="py-3 px-4 text-right">
+                            <button type="button" class="text-amber-700 hover:text-amber-800 font-medium">Liên lạc đài</button>
+                          </td>
+                        </tr>
+
+                        <!-- Tàu 3 -->
+                        <tr class="hover:bg-secondary/40 transition-colors">
+                          <td class="py-3 px-4 font-medium text-foreground">
+                            <div class="flex items-center gap-2">
+                              <i data-lucide="anchor" class="size-3.5 text-emerald-600"></i>
+                              <span>MV Mekong River</span>
+                              <span class="text-[10px] text-muted font-normal" data-wf-gon>IMO 9876544</span>
+                            </div>
+                          </td>
+                          <td class="py-3 px-4">
+                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700">
+                              <span class="size-1.5 rounded-full bg-emerald-500"></span> Cập cảng Cát Lái
+                            </span>
+                          </td>
+                          <td class="py-3 px-4 font-mono font-medium text-foreground" data-wf-gon>0.0 Knots</td>
+                          <td class="py-3 px-4 font-mono text-muted text-[11px]" data-wf-gon>Cầu cảng B2</td>
+                          <td class="py-3 px-4 text-muted">Đã cập bến</td>
+                          <td class="py-3 px-4 text-right">
+                            <button type="button" class="text-primary hover:text-primary-hover font-medium">Chi tiết</button>
+                          </td>
+                        </tr>
+
+                        <!-- Tàu 4 -->
+                        <tr class="hover:bg-secondary/40 transition-colors">
+                          <td class="py-3 px-4 font-medium text-foreground">
+                            <div class="flex items-center gap-2">
+                              <i data-lucide="circle-dot" class="size-3.5 text-slate-500"></i>
+                              <span>MT Ocean Wind</span>
+                              <span class="text-[10px] text-muted font-normal" data-wf-gon>IMO 9876545</span>
+                            </div>
+                          </td>
+                          <td class="py-3 px-4">
+                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700">
+                              <span class="size-1.5 rounded-full bg-slate-500"></span> Neo chờ vịnh Gành Rái
+                            </span>
+                          </td>
+                          <td class="py-3 px-4 font-mono font-medium text-foreground" data-wf-gon>0.2 Knots</td>
+                          <td class="py-3 px-4 font-mono text-muted text-[11px]" data-wf-gon>Khu neo N1</td>
+                          <td class="py-3 px-4 text-muted">Chờ hoa tiêu</td>
+                          <td class="py-3 px-4 text-right">
+                            <button type="button" class="text-primary hover:text-primary-hover font-medium">Chi tiết</button>
+                          </td>
+                        </tr>
+
+                        <!-- Tàu 5 -->
+                        <tr class="hover:bg-secondary/40 transition-colors">
+                          <td class="py-3 px-4 font-medium text-foreground">
+                            <div class="flex items-center gap-2">
+                              <i data-lucide="wrench" class="size-3.5 text-purple-600"></i>
+                              <span>MV Saigon Pearl</span>
+                              <span class="text-[10px] text-muted font-normal" data-wf-gon>IMO 9876547</span>
+                            </div>
+                          </td>
+                          <td class="py-3 px-4">
+                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-purple-50 text-purple-700">
+                              <span class="size-1.5 rounded-full bg-purple-500"></span> Đang đại tu xưởng
+                            </span>
+                          </td>
+                          <td class="py-3 px-4 font-mono font-medium text-foreground" data-wf-gon>0.0 Knots</td>
+                          <td class="py-3 px-4 font-mono text-muted text-[11px]" data-wf-gon>Ụ tàu Ba Son</td>
+                          <td class="py-3 px-4 text-muted">28/11/2026</td>
+                          <td class="py-3 px-4 text-right">
+                            <button type="button" class="text-primary hover:text-primary-hover font-medium">Bảo trì</button>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2. KHI ĐANG TẢI SKELETON (?tt=dang-tai) -->
+              <div id="view-dang-tai" class="hidden space-y-6 animate-pulse">
+                <div class="h-8 w-64 bg-slate-200 rounded-lg"></div>
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div class="h-24 bg-slate-200 rounded-xl"></div>
+                  <div class="h-24 bg-slate-200 rounded-xl"></div>
+                  <div class="h-24 bg-slate-200 rounded-xl"></div>
+                  <div class="h-24 bg-slate-200 rounded-xl"></div>
+                </div>
+                <div class="h-80 bg-slate-200 rounded-2xl"></div>
+                <div class="h-48 bg-slate-200 rounded-2xl"></div>
+              </div>
+
+              <!-- 3. KHI RỖNG EMPTY STATE (?tt=rong) -->
+              <div id="view-rong" class="hidden py-16 text-center space-y-3">
+                <div class="size-12 rounded-full bg-secondary text-muted flex items-center justify-center mx-auto">
+                  <i data-lucide="ship-wheel" class="size-6"></i>
+                </div>
+                <h3 class="text-base font-semibold text-foreground">Không có tàu nào trong vùng kiểm soát</h3>
+                <p class="text-xs text-muted max-w-sm mx-auto">Chưa nhận được tín hiệu AIS từ tàu thuyền nào trong bán kính 30 hải lý của trạm radar.</p>
+                <button type="button" class="mt-2 inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-primary text-primary-foreground text-xs font-medium">
+                  <i data-lucide="refresh-cw" class="size-3.5"></i> Quét lại tần số
+                </button>
+              </div>
+
+              <!-- 4. KHI LỖI ERROR STATE (?tt=loi) -->
+              <div id="view-loi" class="hidden py-16 text-center space-y-3">
+                <div class="size-12 rounded-full bg-red-50 text-red-600 flex items-center justify-center mx-auto">
+                  <i data-lucide="wifi-off" class="size-6"></i>
+                </div>
+                <h3 class="text-base font-semibold text-foreground">Mất tín hiệu kết nối Trạm Thu phát AIS</h3>
+                <p class="text-xs text-muted max-w-sm mx-auto">Không thể kết nối đến máy chủ AIS vệ tinh và ăng-ten bờ biển Vũng Tàu. Mã lỗi: ERR_AIS_TIMEOUT_504.</p>
+                <button type="button" class="mt-2 inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-red-600 text-white text-xs font-medium hover:bg-red-700">
+                  <i data-lucide="rotate-ccw" class="size-3.5"></i> Thử kết nối lại
+                </button>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- FOOTER STATUS BAR (Khối 6) -->
+        <footer data-wf-block="6" class="h-8 shrink-0 border-t border-border bg-surface px-4 flex items-center justify-between text-[11px] text-muted font-mono select-none">
+          <div class="flex items-center gap-4">
+            <div class="flex items-center gap-1.5 text-emerald-600 font-medium">
+              <span class="size-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span>AIS ONLINE: 161.975 MHz</span>
+            </div>
+            <div class="hidden md:flex items-center gap-1">
+              <span>TỌA ĐỘ TRẠM: 10°21'N 107°04'E</span>
+            </div>
+            <div class="hidden lg:flex items-center gap-1" data-wf-gon>
+              <span>VÙNG PHỦ SÓNG: 45 NM</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <span class="hidden sm:inline" data-wf-gon>PHÍM TẮT:</span>
+            <span class="px-1.5 py-0.5 rounded bg-secondary text-foreground text-[10px]">[SPACE] BẢN ĐỒ</span>
+            <span class="px-1.5 py-0.5 rounded bg-secondary text-foreground text-[10px]">[F2] CẢNH BÁO</span>
+          </div>
+        </footer>
+
+      </div>
+    </main>
+
+    <!-- MOBILE DRAWER -->
+    <div class="wf-drawer-overlay" data-wf-menu></div>
+    <div class="wf-drawer p-4 flex flex-col justify-between">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between border-b border-border pb-3">
+          <div class="flex items-center gap-2">
+            <div class="size-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm">SP</div>
+            <span class="font-bold text-sm text-foreground">SeaPulse VTS</span>
+          </div>
+          <button type="button" data-wf-menu class="p-1 rounded text-muted hover:bg-secondary">
+            <i data-lucide="x" class="size-5"></i>
+          </button>
+        </div>
+        <nav class="space-y-1">
+          <a href="#" class="flex items-center gap-3 px-3 h-10 rounded-xl text-sm font-medium bg-primary text-primary-foreground">
+            <i data-lucide="layout-dashboard" class="size-4"></i> Tổng quan
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 h-10 rounded-xl text-sm text-foreground/70 hover:bg-secondary">
+            <i data-lucide="ship" class="size-4"></i> Đội tàu (12)
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 h-10 rounded-xl text-sm text-foreground/70 hover:bg-secondary">
+            <i data-lucide="anchor" class="size-4"></i> Cảng biển (4)
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 h-10 rounded-xl text-sm text-foreground/70 hover:bg-secondary">
+            <i data-lucide="map" class="size-4"></i> Hải đồ GIS
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 h-10 rounded-xl text-sm text-foreground/70 hover:bg-secondary">
+            <i data-lucide="calendar-clock" class="size-4"></i> Lịch trình & ETA
+          </a>
+        </nav>
+      </div>
+      <div class="pt-4 border-t border-border text-xs text-muted">
+        Phiên bản 1.0.4 · SeaPulse VTS Marine
+      </div>
+    </div>
+
+    <!-- ===== JS LOGIC THEO ĐÚNG SPEC U3 ===== -->
+    <script>
+      // 1. Quản lý trạng thái từ URL Search Params
+      const params = new URLSearchParams(location.search);
+      const state = {
+        v: "b",           // Mặc định Phương án B (khuyên dùng)
+        gon: "0",
+        bolap: "0",
+        mau: "xam",       // Mặc định Xám để duyệt bố cục trước
+        kieu: "dark-sidebar", // Bộ mặt khuyên dùng cho ngành hàng hải
+        sac: "neutral",
+        nhan: "duong",    // Xanh dương hàng hải #2563eb
+        logo: "1",
+        kho: "desktop",
+        tt: "du-lieu",
+        uu: "0"
+      };
+
+      for (const key of Object.keys(state)) {
+        if (params.has(key)) state[key] = params.get(key);
+      }
+
+      // Gắn state vào body và documentElement (cho token CSS hoạt động)
+      Object.assign(document.body.dataset, state);
+      Object.assign(document.documentElement.dataset, {
+        mau: state.mau,
+        kieu: state.kieu,
+        sac: state.sac,
+        nhan: state.nhan
+      });
+
+      if (params.has("frame")) document.body.dataset.frame = "1";
+
+      const linkTo = (changes) => `?${new URLSearchParams({ ...state, ...changes })}`;
+
+      // 2. Cập nhật các liên kết trên thanh công cụ
+      function updateLinks() {
+        // Tham số đơn lẻ
+        for (const set of document.querySelectorAll("[data-wf-param]")) {
+          const param = set.dataset.wfParam;
+          for (const link of set.querySelectorAll("a")) {
+            const val = link.dataset.value;
+            // Kiểu bật nấc màu khi không phải flat/clean
+            const isStyleLink = (param === "kieu" && val !== "clean") || (param === "sac" && val !== "neutral");
+            link.href = linkTo({ [param]: val, ...(isStyleLink && { mau: "mau" }) });
+
+            if (state[param] === val) {
+              link.setAttribute("aria-current", "page");
+              const currentLabel = document.querySelector(`[data-wf-current="${param}"]`);
+              if (currentLabel) currentLabel.textContent = link.firstChild.textContent.trim();
+            } else {
+              link.removeAttribute("aria-current");
+            }
+          }
+        }
+
+        // Toggles: Gọn chữ, Bỏ lặp, Màu
+        for (const toggle of document.querySelectorAll("[data-wf-toggle]")) {
+          const param = toggle.dataset.wfToggle;
+          const isOn = state[param] === toggle.dataset.on;
+          toggle.setAttribute(toggle.getAttribute("role") === "switch" ? "aria-checked" : "aria-pressed", String(isOn));
+          toggle.href = linkTo({ [param]: isOn ? toggle.dataset.off : toggle.dataset.on });
+        }
+      }
+      updateLinks();
+
+      // 3. Khung lý do: Cập nhật nội dung theo Phương án A hoặc B
+      function updateReasonCard() {
+        const titleEl = document.getElementById("wf-summary-title");
+        const tagEl = document.getElementById("wf-summary-tag");
+        const whyEl = document.getElementById("wf-summary-why");
+        const colsEl = document.getElementById("wf-reason-cols");
+
+        if (state.v === "b") {
+          titleEl.textContent = "B · Dock 64px (Tâm điểm Hải đồ radar)";
+          tagEl.style.display = "inline-block";
+          tagEl.textContent = "Khuyên dùng";
+          whyEl.textContent = "Ưu tiên tối đa vùng quan sát bản đồ hàng hải và radar, sidebar thu gọn 64px, mở khi cần.";
+          colsEl.innerHTML = `
+            <section>
+              <h3><i data-tone="uu"></i>Ưu điểm</h3>
+              <ul>
+                <li>Vùng hiển thị hải đồ GIS rộng hơn 176px (1216px so với 1040px ở màn 1280).</li>
+                <li>Đúng chuẩn giao diện màn hình trực ca ECDIS hàng hải quốc tế.</li>
+                <li>Tập trung cao độ vào radar cảnh báo luồng và vị trí tàu.</li>
+              </ul>
+            </section>
+            <section>
+              <h3><i data-tone="nhuoc"></i>Nhược điểm</h3>
+              <ul>
+                <li>Người mới cần rê chuột (hover) để xem tên đầy đủ qua tooltip.</li>
+                <li>Cần phím tắt hoặc thao tác click để mở rộng menu.</li>
+              </ul>
+            </section>
+            <section>
+              <h3><i></i>Hợp khi</h3>
+              <p>Trung tâm điều hành VTS, đài hoa tiêu, sĩ quan trực ban cần giám sát liên tục luồng hàng hải trên bản đồ lớn.</p>
+            </section>
+          `;
+        } else {
+          titleEl.textContent = "A · Sidebar 240px cổ điển (Trang quản trị chuẩn)";
+          tagEl.style.display = "none";
+          whyEl.textContent = "Menu mở sẵn 240px có nhãn chữ và số lượng tàu, quen thuộc với mọi phần mềm quản lý thông thường.";
+          colsEl.innerHTML = `
+            <section>
+              <h3><i data-tone="uu"></i>Ưu điểm</h3>
+              <ul>
+                <li>Tất cả mục menu và số lượng tàu luôn hiện rõ, không cần nhớ icon.</li>
+                <li>Giao diện quản trị truyền thống, không cần hướng dẫn sử dụng.</li>
+              </ul>
+            </section>
+            <section>
+              <h3><i data-tone="nhuoc"></i>Nhược điểm</h3>
+              <ul>
+                <li>Chiếm 240px bề ngang, diện tích hải đồ radar bị thu hẹp đáng kể.</li>
+                <li>Trên màn hình laptop 13-14 inch bản đồ bị chật chội.</li>
+              </ul>
+            </section>
+            <section>
+              <h3><i></i>Hợp khi</h3>
+              <p>Nhân viên kế toán, quản lý hồ sơ chứng từ tàu, ít cần nhìn bản đồ radar thường xuyên.</p>
+            </section>
+          `;
+        }
+      }
+      updateReasonCard();
+
+      // Giữ trạng thái đóng mở khung lý do khi đổi URL
+      const reasonBox = document.querySelector("[data-wf-reason]");
+      if (reasonBox) {
+        reasonBox.open = state.uu === "1";
+        reasonBox.addEventListener("toggle", () => {
+          state.uu = reasonBox.open ? "1" : "0";
+          history.replaceState(null, "", linkTo({}));
+          updateLinks();
+        });
+      }
+
+      // 4. Áp dụng bố cục theo Phương án A hoặc B
+      function applyLayoutOption() {
+        const sidebar = document.getElementById("main-sidebar");
+        const labels = document.querySelectorAll(".sidebar-label");
+        const badges = document.querySelectorAll(".sidebar-badge");
+        const collapseIcon = document.getElementById("collapse-icon");
+
+        if (state.v === "b") {
+          // B: Dock 64px
+          sidebar.classList.remove("w-60");
+          sidebar.classList.add("w-16");
+          labels.forEach(el => el.classList.add("hidden"));
+          badges.forEach(el => el.classList.add("hidden"));
+          if (collapseIcon) collapseIcon.classList.add("rotate-180");
+        } else {
+          // A: Classic 240px
+          sidebar.classList.remove("w-16");
+          sidebar.classList.add("w-60");
+          labels.forEach(el => el.classList.remove("hidden"));
+          badges.forEach(el => el.classList.remove("hidden"));
+          if (collapseIcon) collapseIcon.classList.remove("rotate-180");
+        }
+      }
+      applyLayoutOption();
+
+      // Click nút thu gọn sidebar thủ công
+      document.getElementById("sidebar-toggle-btn")?.addEventListener("click", () => {
+        state.v = state.v === "b" ? "a" : "b";
+        history.replaceState(null, "", linkTo({ v: state.v }));
+        applyLayoutOption();
+        updateReasonCard();
+        updateLinks();
+      });
+
+      // 5. Hiển thị Logo theo param ?logo=
+      function updateBrandLogo() {
+        const logoContainer = document.getElementById("brand-logo-container");
+        if (state.logo === "2") {
+          logoContainer.innerHTML = '<i data-lucide="waves" class="size-4"></i>';
+        } else if (state.logo === "3") {
+          logoContainer.innerHTML = '<span class="text-xs font-bold tracking-tighter">SP</span>';
+        } else {
+          logoContainer.innerHTML = '<span>SP</span>';
+        }
+      }
+      updateBrandLogo();
+
+      // 6. Hiển thị trạng thái dữ liệu (tt)
+      function updateDataState() {
+        const views = {
+          "du-lieu": document.getElementById("view-du-lieu"),
+          "dang-tai": document.getElementById("view-dang-tai"),
+          "rong": document.getElementById("view-rong"),
+          "loi": document.getElementById("view-loi")
+        };
+        for (const [key, el] of Object.entries(views)) {
+          if (!el) continue;
+          if (key === state.tt) {
+            el.classList.remove("hidden");
+          } else {
+            el.classList.add("hidden");
+          }
+        }
+      }
+      updateDataState();
+
+      // 7. Menu Popover định vị fixed
+      const barMenus = [...document.querySelectorAll(".wf-menu")];
+      for (const barMenu of barMenus) {
+        barMenu.addEventListener("toggle", () => {
+          if (!barMenu.open) return;
+          const summaryRect = barMenu.querySelector("summary").getBoundingClientRect();
+          Object.assign(barMenu.querySelector(".wf-popover").style, {
+            top: `${summaryRect.bottom + 6}px`,
+            left: `${summaryRect.left}px`
+          });
+        });
+      }
+      document.addEventListener("click", (event) => {
+        for (const barMenu of barMenus) {
+          if (!barMenu.contains(event.target)) barMenu.open = false;
+        }
+      });
+
+      // 8. Mobile Iframe Preview
+      if (state.kho === "mobile" && !params.has("frame")) {
+        const frameSource = `?${new URLSearchParams({ ...state, kho: "desktop", frame: "1" })}`;
+        document.getElementById("wf-design").innerHTML = `
+          <div style="display:grid;place-items:center;padding:32px;background:#e2e8f0;min-height:calc(100vh - 100px)">
+            <div style="box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); border-radius: 36px; padding: 12px; background: #0f172a;">
+              <div style="width: 375px; height: 812px; border-radius: 24px; overflow: hidden; background: #ffffff; position: relative;">
+                <iframe src="${frameSource}" title="Mobile Preview" style="width:100%;height:100%;border:0;"></iframe>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // 9. Mobile Drawer Toggle
+      for (const toggle of document.querySelectorAll("[data-wf-menu]")) {
+        toggle.addEventListener("click", () => document.body.toggleAttribute("data-menu-open"));
+      }
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          document.body.removeAttribute("data-menu-open");
+          for (const barMenu of barMenus) barMenu.open = false;
+        }
+      });
+
+      // 10. Copy gợi ý
+      for (const button of document.querySelectorAll("[data-copy]")) {
+        button.addEventListener("click", async () => {
+          await navigator.clipboard.writeText(button.dataset.copy);
+          button.setAttribute("data-copied", "");
+          setTimeout(() => button.removeAttribute("data-copied"), 1500);
+        });
+      }
+
+      // 11. Đánh số khối không đè chữ (placeBlockNumbers)
+      function placeBlockNumbers() {
+        const isOverlap = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+        for (const block of document.querySelectorAll("[data-wf-block]")) {
+          const blockRect = block.getBoundingClientRect();
+          if (!blockRect.width) continue;
+          const numberRect = {
+            left: blockRect.left + 6,
+            top: blockRect.top + 6,
+            right: blockRect.left + 24,
+            bottom: blockRect.top + 24
+          };
+          const contentRects = [...block.querySelectorAll("svg, img, h1, h2, h3")].map(node => node.getBoundingClientRect());
+          block.toggleAttribute("data-wf-block-out", contentRects.some(rect => rect.width > 0 && isOverlap(rect, numberRect)));
+        }
+      }
+      requestAnimationFrame(() => requestAnimationFrame(placeBlockNumbers));
+      window.addEventListener("resize", placeBlockNumbers);
+
+      // 12. MutationObserver cho Lucide Icons
+      if (window.lucide) {
+        lucide.createIcons();
+        new MutationObserver(() => {
+          if (document.querySelector("i[data-lucide]")) lucide.createIcons();
+        }).observe(document.body, { childList: true, subtree: true });
+      }
+
+      // 13. Đồng hồ UTC trực tiếp
+      function updateClock() {
+        const clock = document.getElementById("utc-clock");
+        if (clock) {
+          const now = new Date();
+          clock.textContent = now.toUTCString().split(" ")[4] + " UTC";
+        }
+      }
+      setInterval(updateClock, 1000);
+      updateClock();
+    </script>
+  </body>
+</html>
